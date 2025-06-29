@@ -1,13 +1,51 @@
-# You can override the included template(s) by including variable overrides
-# SAST customization: https://docs.gitlab.com/ee/user/application_security/sast/#customizing-the-sast-settings
-# Secret Detection customization: https://docs.gitlab.com/ee/user/application_security/secret_detection/pipeline/#customization
-# Dependency Scanning customization: https://docs.gitlab.com/ee/user/application_security/dependency_scanning/#customizing-the-dependency-scanning-settings
-# Container Scanning customization: https://docs.gitlab.com/ee/user/application_security/container_scanning/#customizing-the-container-scanning-settings
-# Note that environment variables can be set in several places
-# See https://docs.gitlab.com/ee/ci/variables/#cicd-variable-precedence
+default:
+  image: docker:stable-git
+
 stages:
-- test
-sast:
-  stage: test
-include:
-- template: Security/SAST.gitlab-ci.yml
+  - build_dev
+  - push_dev
+
+variables:
+  REGISTRY: "192.168.169.66/rideshare"
+  IMAGE_NAME: "$REGISTRY/bidding-api"
+  #TAG: ${CI_PIPELINE_IID}
+  TAG: ${CI_COMMIT_SHORT_SHA}
+  #TAG: $PROJECT_A_COMMIT_SHA
+  DOCKER_DRIVER: overlay2
+  TZ: "Asia/Dhaka"
+
+before_script:
+  - echo "Setting up environment..."
+  - export TZ=$TZ  # Apply the time zone
+  - date  # Check if the timezone is applied
+  - echo "$CI_REGISTRY_USER and $CI_REGISTRY_PASSWORD $REGISTRY"
+  - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $REGISTRY
+
+build_image_dev:
+  stage: build_dev
+  script:
+    - echo "Building the Docker image..."
+    - ls -larth
+    - docker build --no-cache --build-arg TIMEZONE=$TZ -t $IMAGE_NAME:$TAG .
+    - docker inspect $IMAGE_NAME:$TAG | grep -i created
+    - docker images | grep -i $TAG
+  tags:
+    - rideshare
+  
+  only:
+    - dev
+
+push_image_dev:
+  stage: push_dev
+  needs:
+    - build_image_dev
+  script:
+    - echo "Pushing the Docker image..."
+    - docker push $IMAGE_NAME:$TAG
+    - docker inspect $IMAGE_NAME:$TAG | grep -i created
+    - docker rmi $IMAGE_NAME:$TAG
+  tags:
+    - rideshare
+  
+  only:
+    - dev
