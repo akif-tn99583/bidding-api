@@ -2,6 +2,88 @@ spring:
   application:
     name: biddingservice
 
+  datasource:
+    url: jdbc:postgresql://${SPRING_POSTGRES_HOST:localhost}:${SPRING_POSTGRES_PORT:5432}/${SPRING_POSTGRES_DB:biddingservice}
+    username: ${SPRING_POSTGRES_USER:postgres}
+    password: ${SPRING_POSTGRES_PASSWORD:sql}
+    hikari:
+      minimum-idle: 10
+      maximum-pool-size: 30
+      idle-timeout: 30000
+      pool-name: HikariPool-biddingservice
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+    show-sql: false
+
+  data:
+    redis:
+      host: ${SPRING_REDIS_HOST:localhost}
+      port: ${SPRING_REDIS_PORT:6379}
+      password: ${SPRING_REDIS_PASSWORD:}
+      connect-timeout: 2s
+
+  cassandra:
+    contact-points: ${SPRING_CASSANDRA_HOST:localhost}
+    port: ${SPRING_CASSANDRA_PORT:9042}
+    keyspace-name: biddingservice
+    username: dbadmin
+    password: ${SPRING_CASSANDRA_PASSWORD:scylla}
+    local-datacenter: datacenter1
+    schema-action: CREATE_IF_NOT_EXISTS
+    request:
+      timeout: 5s
+    connection:
+      connect-timeout: 10s
+      init-query-timeout: 5s
+
+  flyway:
+    url: jdbc:postgresql://${SPRING_POSTGRES_HOST:localhost}:${SPRING_POSTGRES_PORT:5432}/${SPRING_POSTGRES_DB:biddingservice}
+    user: ${SPRING_POSTGRES_USER:postgres}
+    password: ${SPRING_POSTGRES_PASSWORD:sql}
+    baseline-on-migrate: true
+    locations: classpath:db/migration
+    repair-on-migrate: true
+    out-of-order: true
+
+  kafka:
+    bootstrap-servers: ${SPRING_KAFKA_HOST:localhost}:${SPRING_KAFKA_PORT:9092}
+    consumer:
+      group-id: ${SPRING_KAFKA_CONSUMER_GROUP_ID:bidding-service-group}
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      properties:
+        spring.json.trusted.packages: "*"
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      properties:
+        spring.json.add.type.headers: false
+
+  jackson:
+    property-naming-strategy: SNAKE_CASE
+    mapper:
+      ACCEPT_CASE_INSENSITIVE_ENUMS: true
+
+grpc:
+  server:
+    port: ${SPRING_GRPC_SERVER_PORT:0}
+    security:
+      enabled: false
+  client:
+    user-service:
+      address: static://localhost:9091
+      negotiationType: plaintext
+      enableKeepAlive: true
+      keepAliveWithoutCalls: true
+      keepAliveTime: 30s
+      keepAliveTimeout: 5s
+
 server:
   port: ${SPRING_SERVER_PORT:8088}
   servlet:
@@ -18,7 +100,7 @@ management:
   endpoints:
     web:
       exposure:
-        include: health,metrics,prometheus,info
+        include: health,metrics,prometheus,info,traces
   endpoint:
     health:
       show-details: always
@@ -28,12 +110,60 @@ management:
     tags:
       application: ${spring.application.name}
       environment: ${spring.profiles.active:default}
+      service: ride-share-bidding-service
+      version: 1.0.0
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
   prometheus:
     metrics:
       export:
         enabled: true
+  tracing:
+    sampling:
+      probability: ${TRACING_SAMPLING_PROBABILITY:1.0}
 
 info:
   app:
     name: ${spring.application.name}
     environment: ${spring.profiles.active:default}
+
+springdoc:
+  api-docs:
+    enabled: true
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    enabled: true
+
+logging:
+  level:
+    root: INFO
+    com.technonext: DEBUG
+    org.hibernate.SQL: WARN
+    io.grpc: DEBUG
+    net.devh.boot.grpc.client: DEBUG
+    org.apache.kafka.clients: WARN
+    io.micrometer.tracing: INFO
+    io.opentelemetry: WARN
+  pattern:
+    level: '%5p [${spring.application.name:},%X{traceId:-},%X{spanId:-}]'
+
+kafka:
+  topics:
+    bidding-events: bidding-events-topic
+
+otel:
+  exporter:
+    otlp:
+      endpoint: ${TEMPO_ENDPOINT:http://localhost:4317}
+  service:
+    name: ride-share-bidding-service
+    version: 1.0.0
+  resource:
+    attributes:
+      service.name: ride-share-bidding-service
+      service.version: 1.0.0
+      deployment.environment: ${ENVIRONMENT:development}
+      service.namespace: rideshare
+      service.instance.id: ${HOSTNAME:${random.uuid}}
