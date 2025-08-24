@@ -40,32 +40,4 @@ public class ApiRoutes {
          */
         public static final String EXTEND_SESSION = "/bidding/sessions/{sessionId}/extend";
     }
-
-    /**
-     * Bid Routes
-     */
-    public static final class BidController {
-        private BidController() {}
-
-        /**
-         * @method GET
-         * @description Get participant’s active bids
-         * Example: GET /bidding/active-bids?participantId=123
-         */
-        public static final String GET_ACTIVE_BIDS = "/bidding/active-bids";
-
-        /**
-         * @method POST
-         * @description Create a new bid
-         * Example: POST /bidding/bids?participantId=123
-         */
-        public static final String CREATE_BID = "/bidding/bids";
-
-        /**
-         * @method PUT
-         * @description Perform actions on an existing bid (accept/counter/etc.)
-         * Example: PUT /bidding/{bidId}?participantId=123
-         */
-        public static final String UPDATE_BID = "/bidding/{bidId}";
-    }
 }
