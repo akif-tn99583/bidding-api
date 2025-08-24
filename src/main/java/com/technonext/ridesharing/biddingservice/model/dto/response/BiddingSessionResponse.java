@@ -7,6 +7,8 @@ import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.time.LocalDateTime;
+import java.util.List;
 
 @Data
 @Builder
@@ -14,21 +16,52 @@ import java.time.Instant;
 @AllArgsConstructor
 public class BiddingSessionResponse {
 
-    private Long sessionId;
+    private String biddingId;
+    private String bidInitiationId;
+    private String tripSearchId;
+    private BidStatus status;
+    private String riderId;
+    private List<SelectedDriverDTO> selectedDrivers;
+    private LocalDateTime bidExpiryTime;
+    private WebSocketChannelsDTO webSocketChannels;
+    private AutoAcceptanceResultDTO autoAcceptanceResult;
+    private String message;
+    private LocalDateTime createdAt;
 
-    private String userId;
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class SelectedDriverDTO {
+        private String driverId;
+        private String invitationStatus;
+        private LocalDateTime invitationSentAt;
+    }
 
-    private String pickupLocation;
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class WebSocketChannelsDTO {
+        private String riderChannel;
+        private List<DriverChannelDTO> driverChannels;
+    }
 
-    private String dropLocation;
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class DriverChannelDTO {
+        private String driverId;
+        private String channel;
+    }
 
-    private BigDecimal initialFare;
-
-    private String rideType; // e.g. CAR, BIKE, CNG, WALKER, DELIVERY
-
-    private String status; // ACTIVE, ENDED, EXPIRED
-
-    private Instant createdAt;
-
-    private Instant expiresAt;
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class AutoAcceptanceResultDTO {
+        private boolean wasAutoAccepted;
+        private AutoAcceptReason reason;
+    }
 }
