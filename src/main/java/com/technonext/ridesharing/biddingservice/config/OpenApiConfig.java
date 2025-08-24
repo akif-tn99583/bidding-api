@@ -17,8 +17,8 @@ public class OpenApiConfig {
     public OpenAPI mapServiceOpenAPI() {
         return new OpenAPI()
                 .info(new Info()
-                        .title("TechnoNext Promo Service API")
-                        .description("API for promo services ")
+                        .title("Rideshare Bidding Service API")
+                        .description("API for bidding services ")
                         .version("1.0.0")
                         .contact(new Contact()
                                 .name("TechnoNext Support")
