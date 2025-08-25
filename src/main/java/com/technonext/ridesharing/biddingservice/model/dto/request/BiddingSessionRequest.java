@@ -13,7 +13,7 @@ import java.util.List;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class CreateBiddingSessionRequest {
+public class BiddingSessionRequest {
 
     @NotBlank(message = "Trip batch number must not be blank")
     private String tripBatchNumber;

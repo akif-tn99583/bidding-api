@@ -6,7 +6,7 @@ import com.technonext.ridesharing.biddingservice.exception.BadRequestAlertExcept
 import com.technonext.ridesharing.biddingservice.exception.BiddingException;
 import com.technonext.ridesharing.biddingservice.model.common.ApiResponse;
 import com.technonext.ridesharing.biddingservice.model.common.MetaData;
-import com.technonext.ridesharing.biddingservice.model.dto.request.CreateBiddingSessionRequest;
+import com.technonext.ridesharing.biddingservice.model.dto.request.BiddingSessionRequest;
 import com.technonext.ridesharing.biddingservice.model.dto.response.BiddingSessionResponse;
 import com.technonext.ridesharing.biddingservice.service.BiddingSessionService;
 import com.technonext.ridesharing.biddingservice.util.DateTimeUtils;
@@ -38,7 +38,7 @@ public class BiddingSessionController {
     )
     @PostMapping(ApiRoutes.BiddingSessionController.CREATE_SESSION)
     public ResponseEntity<ApiResponse<BiddingSessionResponse>> createBiddingSession(
-            @Valid @RequestBody CreateBiddingSessionRequest request
+            @Valid @RequestBody BiddingSessionRequest request
     ) {
         try {
             BiddingSessionResponse response = biddingSessionService.createBiddingSession(request);
