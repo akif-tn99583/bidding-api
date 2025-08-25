@@ -2,9 +2,6 @@ package com.technonext.ridesharing.biddingservice.constant;
 
 /**
  * Centralized API route definitions for the application.
- * <p>
- * This class holds the base API version and organizes route paths
- * for different controllers to ensure consistency across the project.
  */
 public class ApiRoutes {
 
@@ -40,4 +37,13 @@ public class ApiRoutes {
          */
         public static final String EXTEND_SESSION = "/bidding/sessions/{sessionId}/extend";
     }
+
+    /** Routes for managing bids. */
+    public static class BidController {
+
+        /** Fetch all active bids for a given participant. */
+        public static final String GET_ACTIVE_BIDS = "/bidding/active-bids";
+
+    }
+
 }
