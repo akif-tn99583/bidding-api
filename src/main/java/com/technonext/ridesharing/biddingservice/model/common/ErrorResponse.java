@@ -10,7 +10,6 @@ import java.util.Map;
 public class ErrorResponse {
     // Status/identification information
     private String status;
-    private String errorKey;
 
     // Primary error information
     private String message;

@@ -1,44 +1,43 @@
 package com.technonext.ridesharing.biddingservice.constant;
 
+/**
+ * Centralized API route definitions for the application.
+ * <p>
+ * This class holds the base API version and organizes route paths
+ * for different controllers to ensure consistency across the project.
+ */
 public class ApiRoutes {
+
     private ApiRoutes() {}
 
+    /**
+     * Base API version prefix for all endpoints.
+     */
     public static final String API_VERSION_V1 = "/api/v1";
 
     /**
-     * Bidding Session Routes
+     * Routes for managing bidding sessions.
      */
-    public static final class BiddingSessionController {
-        private BiddingSessionController() {}
+    public static class BiddingSessionController {
 
         /**
-         * @method POST
-         * @description Create a new bidding session
+         * Create a new bidding session.
          */
         public static final String CREATE_SESSION = "/bidding/sessions";
 
         /**
-         * @method GET
-         * @description Get details of a specific bidding session
+         * Get details of a bidding session by session ID.
          */
-        public static final String GET_SESSION = "/bidding/sessions/{sessionId}";
+        public static final String GET_SESSION_DETAILS = "/bidding/sessions/{sessionId}";
 
         /**
-         * @method GET
-         * @description Get all active bidding sessions
+         * Cancel an active bidding session by session ID.
          */
-        public static final String GET_ALL_SESSIONS = "/bidding/sessions";
+        public static final String CANCEL_SESSION = "/bidding/sessions/{sessionId}/cancel";
 
         /**
-         * @method POST
-         * @description Join an existing bidding session
+         * Extend the duration of a bidding session by session ID.
          */
-        public static final String JOIN_SESSION = "/bidding/sessions/{sessionId}/join";
-
-        /**
-         * @method POST
-         * @description End a bidding session
-         */
-        public static final String END_SESSION = "/bidding/sessions/{sessionId}/end";
+        public static final String EXTEND_SESSION = "/bidding/sessions/{sessionId}/extend";
     }
 }
