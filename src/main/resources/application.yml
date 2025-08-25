@@ -26,6 +26,13 @@ spring:
     mapper:
       ACCEPT_CASE_INSENSITIVE_ENUMS: true
 
+jwt:
+  secret-key: jxgEQeXHuPq8VdbyYFNkANyIax3SK0QXsjxwxJEjRbgxwuJP6vYfPLZrwtx+975qUAGQGeAlI0qyD+41Te8cLA== #32 char length required
+  access-token-expiration: 604800000      # 7 days
+  refresh-token-expiration: 2592000000    # 30 days
+
+tsid:
+  node-id: 456
 
 server:
   port: ${SPRING_SERVER_PORT:8088}
@@ -33,7 +40,11 @@ server:
     context-path: /
     application-display-name: ${spring.application.name}
 
-
+grpc:
+  server:
+    port: ${SPRING_GRPC_SERVER_PORT:0}
+    security:
+      enabled: false  # Disable SSL for development
 springdoc:
   api-docs:
     enabled: true
@@ -42,3 +53,37 @@ springdoc:
     path: /swagger-ui.html
     enabled: true
 
+logging:
+  level:
+    root: INFO
+    com.technonext: DEBUG
+    org.hibernate.SQL: DEBUG
+    org.springframework.jdbc.core.JdbcTemplate: DEBUG
+    io.grpc: DEBUG
+    net.devh.boot.grpc.client: DEBUG
+    org.apache.kafka.clients.NetworkClient: WARN
+    org.apache.kafka.clients: WARN
+    # Tracing related logging
+    io.micrometer.tracing: INFO
+    io.opentelemetry: WARN
+
+  # Add trace correlation to logs (enhanced pattern)
+  pattern:
+    level: '%5p [${spring.application.name:},%X{traceId:-},%X{spanId:-}]'
+
+# OpenTelemetry configuration for Grafana Tempo
+otel:
+  exporter:
+    otlp:
+      endpoint: ${TEMPO_ENDPOINT:http://localhost:4317}  # Grafana Tempo endpoint
+      headers: ${TEMPO_HEADERS:}  # Optional headers for Tempo
+  service:
+    name: ride-share-notification-service
+    version: 1.0.0
+  resource:
+    attributes:
+      service.name: ride-share-notification-service
+      service.version: 1.0.0
+      deployment.environment: ${ENVIRONMENT:development}
+      service.namespace: rideshare
+      service.instance.id: ${HOSTNAME:${random.uuid}}
