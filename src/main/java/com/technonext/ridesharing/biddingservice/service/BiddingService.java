@@ -1,7 +1,6 @@
 package com.technonext.ridesharing.biddingservice.service;
 
-import com.technonext.ridesharing.biddingservice.model.dto.request.BidActionRequest;
-import com.technonext.ridesharing.biddingservice.model.dto.request.BidRequest;
+import com.technonext.ridesharing.biddingservice.exception.BiddingException;
 import com.technonext.ridesharing.biddingservice.model.dto.response.BiddingResponse;
 
 
@@ -13,9 +12,5 @@ public interface BiddingService {
     // Bid methods
     // =============================
 
-    List<BiddingResponse> getActiveBids(String participantId);
-
-    BiddingResponse createBid(String participantId, BidRequest request);
-
-    BiddingResponse performBidAction(String bidId, String participantId, BidActionRequest request);
+    List<BiddingResponse> getActiveBids(String participantId) throws BiddingException;
 }
