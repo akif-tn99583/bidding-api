@@ -10,7 +10,6 @@ import com.technonext.ridesharing.biddingservice.model.dto.request.BidActionRequ
 import com.technonext.ridesharing.biddingservice.model.dto.request.BidRequest;
 import com.technonext.ridesharing.biddingservice.model.dto.response.ActiveBidsResponse;
 import com.technonext.ridesharing.biddingservice.model.dto.response.BidResponse;
-import com.technonext.ridesharing.biddingservice.security.constants.AuthorityConstants;
 import com.technonext.ridesharing.biddingservice.service.BiddingService;
 import com.technonext.ridesharing.biddingservice.util.DateTimeUtils;
 import io.swagger.v3.oas.annotations.Operation;
@@ -18,7 +17,6 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.annotation.Secured;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -39,7 +37,7 @@ public class BiddingController {
             summary = "Get Active Bids",
             description = "Fetch all active bids for a given participant"
     )
-    @Secured({AuthorityConstants.ROLE_DRIVER})
+    //@Secured({AuthorityConstants.ROLE_DRIVER})
     @GetMapping(ApiRoutes.BidController.GET_ACTIVE_BIDS)
     public ResponseEntity<ApiResponse<List<ActiveBidsResponse>>> getActiveBids(
             @RequestParam("participant_id") String participantId
@@ -65,7 +63,7 @@ public class BiddingController {
             summary = "Create a New Bid",
             description = "Create a new bid for a session"
     )
-    @Secured({AuthorityConstants.ROLE_USER, AuthorityConstants.ROLE_DRIVER})
+    //@Secured({AuthorityConstants.ROLE_USER, AuthorityConstants.ROLE_DRIVER})
     @PostMapping(ApiRoutes.BidController.CREATE_BID)
     public ResponseEntity<ApiResponse<BidResponse>> createBid(
             @RequestParam("participant_id") String participantId,
@@ -92,7 +90,7 @@ public class BiddingController {
             summary = "Act on a Bid",
             description = "Accept, Reject, or Counter a bid"
     )
-    @Secured({AuthorityConstants.ROLE_USER, AuthorityConstants.ROLE_DRIVER})
+    //@Secured({AuthorityConstants.ROLE_USER, AuthorityConstants.ROLE_DRIVER})
     @PutMapping(ApiRoutes.BidController.ACT_ON_BID)
     public ResponseEntity<ApiResponse<BidResponse>> actOnBid(
             @PathVariable("bid_id") String bidId,
