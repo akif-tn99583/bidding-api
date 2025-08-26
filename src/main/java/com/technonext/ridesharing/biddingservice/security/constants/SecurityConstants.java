@@ -5,8 +5,6 @@ import com.technonext.ridesharing.biddingservice.constant.ApiRoutes;
 import java.util.Arrays;
 
 import static com.technonext.ridesharing.biddingservice.constant.ApiRoutes.API_VERSION_V1;
-import static com.technonext.ridesharing.biddingservice.constant.ApiRoutes.BiddingSessionController.CANCEL_SESSION;
-import static com.technonext.ridesharing.biddingservice.constant.ApiRoutes.BiddingSessionController.EXTEND_SESSION;
 
 public final class SecurityConstants {
 
@@ -26,8 +24,13 @@ public final class SecurityConstants {
 
     // Authentication endpoints - private as requested
     private static final String[] PUBLIC_AUTH_URLS = {
-            API_VERSION_V1 + CANCEL_SESSION,
-            API_VERSION_V1 + EXTEND_SESSION,
+            API_VERSION_V1 + ApiRoutes.BidController.GET_ACTIVE_BIDS,
+            API_VERSION_V1 + ApiRoutes.BidController.ACT_ON_BID,
+            API_VERSION_V1 + ApiRoutes.BidController.CREATE_BID,
+            API_VERSION_V1 + ApiRoutes.BiddingSessionController.CREATE_SESSION,
+            API_VERSION_V1 + ApiRoutes.BiddingSessionController.GET_SESSION_DETAILS,
+            API_VERSION_V1 + ApiRoutes.BiddingSessionController.CANCEL_SESSION,
+            API_VERSION_V1 + ApiRoutes.BiddingSessionController.EXTEND_SESSION,
     };
 
     private static final String[] ACTUATOR_URLS = {
