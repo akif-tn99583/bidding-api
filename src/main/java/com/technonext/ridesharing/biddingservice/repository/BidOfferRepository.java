@@ -6,8 +6,14 @@ import org.springframework.stereotype.Repository;
 
 import java.util.List;
 
+
 @Repository
 public interface BidOfferRepository extends JpaRepository<BidOffer, String> {
-    List<BidOffer> findBySessionIdAndFromParticipantId(String sessionId, String participantId);
+
+    // Find all bids for a session
     List<BidOffer> findBySessionId(String sessionId);
+
+    // Find bid by session and driver
+    List<BidOffer> findBySessionIdAndDriverId(String sessionId, String driverId);
+
 }

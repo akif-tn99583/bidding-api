@@ -7,7 +7,6 @@ import com.technonext.ridesharing.biddingservice.exception.BiddingException;
 import com.technonext.ridesharing.biddingservice.model.common.ApiResponse;
 import com.technonext.ridesharing.biddingservice.model.common.MetaData;
 import com.technonext.ridesharing.biddingservice.model.dto.request.BidActionRequest;
-import com.technonext.ridesharing.biddingservice.model.dto.request.BidRequest;
 import com.technonext.ridesharing.biddingservice.model.dto.response.ActiveBidsResponse;
 import com.technonext.ridesharing.biddingservice.model.dto.response.BidResponse;
 import com.technonext.ridesharing.biddingservice.service.BiddingService;
@@ -59,32 +58,6 @@ public class BiddingController {
         }
     }
 
-    @Operation(
-            summary = "Create a New Bid",
-            description = "Create a new bid for a session"
-    )
-    //@Secured({AuthorityConstants.ROLE_USER, AuthorityConstants.ROLE_DRIVER})
-    @PostMapping(ApiRoutes.BidController.CREATE_BID)
-    public ResponseEntity<ApiResponse<BidResponse>> createBid(
-            @RequestParam("participant_id") String participantId,
-            @RequestBody BidRequest request
-    ) {
-        try {
-            BidResponse response = biddingService.createBid(participantId, request);
-            return ResponseEntity.ok(
-                    ApiResponse.<BidResponse>builder()
-                            .status(BiddingStatusDictionary.BID_CREATED_SUCCESS.getStatusCode())
-                            .message(BiddingStatusDictionary.BID_CREATED_SUCCESS.getMessage())
-                            .data(response)
-                            .meta(MetaData.builder()
-                                    .timestamp(DateTimeUtils.getIsoTimestamp())
-                                    .build())
-                            .build()
-            );
-        } catch (BiddingException e) {
-            throw new BadRequestAlertException(e.getMessage(), ENTITY_NAME, e.getErrorCode());
-        }
-    }
 
     @Operation(
             summary = "Act on a Bid",

@@ -1,19 +1,20 @@
 package com.technonext.ridesharing.biddingservice.service.Impl;
 
-import com.technonext.ridesharing.biddingservice.constant.status_dictionary.BiddingSessionStatusDictionary;
-import com.technonext.ridesharing.biddingservice.exception.BiddingException;
+import com.technonext.ridesharing.biddingservice.service.BiddingSessionService;
+import com.technonext.ridesharing.biddingservice.repository.*;
+import com.technonext.ridesharing.biddingservice.model.entity.*;
+import com.technonext.ridesharing.biddingservice.model.enums.SessionStatus;
+import com.technonext.ridesharing.biddingservice.model.enums.ParticipantRole;
+import com.technonext.ridesharing.biddingservice.model.enums.BidStatus;
 import com.technonext.ridesharing.biddingservice.model.dto.request.BiddingSessionRequest;
 import com.technonext.ridesharing.biddingservice.model.dto.request.CancelBiddingSessionRequest;
 import com.technonext.ridesharing.biddingservice.model.dto.request.ExtendBiddingSessionRequest;
-import com.technonext.ridesharing.biddingservice.model.dto.response.BiddingSessionDetailsResponse;
 import com.technonext.ridesharing.biddingservice.model.dto.response.BiddingSessionResponse;
+import com.technonext.ridesharing.biddingservice.model.dto.response.BiddingSessionDetailsResponse;
 import com.technonext.ridesharing.biddingservice.model.dto.response.CancelBiddingSessionResponse;
 import com.technonext.ridesharing.biddingservice.model.dto.response.ExtendBiddingSessionResponse;
-import com.technonext.ridesharing.biddingservice.model.entity.*;
-import com.technonext.ridesharing.biddingservice.model.enums.ParticipantRole;
-import com.technonext.ridesharing.biddingservice.model.enums.SessionStatus;
-import com.technonext.ridesharing.biddingservice.repository.*;
-import com.technonext.ridesharing.biddingservice.service.BiddingSessionService;
+import com.technonext.ridesharing.biddingservice.exception.BiddingException;
+import com.technonext.ridesharing.biddingservice.constant.status_dictionary.BiddingSessionStatusDictionary;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -133,6 +134,21 @@ public class BiddingSessionServiceImpl implements BiddingSessionService {
 
         session = biddingSessionRepository.save(session);
 
+        // Create bid offers for each driver upfront
+        for (BiddingSessionRequest.Driver driver : request.getDrivers()) {
+            BidOffer bidOffer = BidOffer.builder()
+                    .bidId(UUID.randomUUID().toString())
+                    .sessionId(sessionId)
+                    .userId(request.getUser().getParticipantId())
+                    .driverId(driver.getParticipantId())
+                    .userStatus(BidStatus.PENDING)
+                    .driverStatus(BidStatus.PENDING)
+                    .build();
+            bidOfferRepository.save(bidOffer);
+        }
+
+        log.info("Created bidding session {} with {} pre-allocated bid slots", sessionId, request.getDrivers().size());
+
         return BiddingSessionResponse.builder()
                 .sessionId(session.getSessionId())
                 .status(session.getStatus().name())
@@ -156,7 +172,7 @@ public class BiddingSessionServiceImpl implements BiddingSessionService {
                     BiddingSessionStatusDictionary.SESSION_NOT_FOUND.getStatusCode());
         }
 
-        // Get all bids for passenger view
+        // Get all bids for passenger view with updated structure
         List<BiddingSessionDetailsResponse.BidDetails> allBids = getAllBidsForSession(sessionId);
 
         // Get all invited driver details
@@ -215,15 +231,15 @@ public class BiddingSessionServiceImpl implements BiddingSessionService {
 
         return allBids.stream()
                 .map(bid -> {
-                    String fromParticipantName = getParticipantName(sessionId, bid.getFromParticipantId());
+                    String fromParticipantName = getParticipantName(sessionId, bid.getUserId());
 
                     return BiddingSessionDetailsResponse.BidDetails.builder()
                             .bidId(bid.getBidId())
-                            .fromParticipantId(bid.getFromParticipantId())
-                            .toParticipantId(bid.getToParticipantId())
+                            .fromParticipantId(bid.getUserId())
+                            .toParticipantId(bid.getDriverId())
                             .amount(bid.getAmount())
                             .message(bid.getMessage())
-                            .status(bid.getStatus().name())
+                            .status(bid.getDriverStatus().name())
                             .createdAt(convertToInstant(bid.getCreatedAt()))
                             .fromParticipantName(fromParticipantName)
                             .build();

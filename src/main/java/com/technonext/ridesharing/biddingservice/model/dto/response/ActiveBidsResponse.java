@@ -4,7 +4,6 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import org.springframework.security.core.userdetails.UserDetails;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -53,7 +52,6 @@ public class ActiveBidsResponse {
         private String participantId;
         private String fullName;
         private Double rating;
-        private String role;
     }
 
     @Data

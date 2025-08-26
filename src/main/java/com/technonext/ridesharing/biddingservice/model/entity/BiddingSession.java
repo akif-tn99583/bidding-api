@@ -12,6 +12,7 @@ import lombok.Builder;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Entity
 @Table(name = "bidding_sessions", schema = "bidding")
@@ -54,6 +55,10 @@ public class BiddingSession {
     @OneToOne(cascade = CascadeType.ALL)
     @JoinColumn(name = "trip_details_id")
     private TripDetails tripDetails;
+
+    @OneToMany(cascade = CascadeType.ALL)
+    @JoinColumn(name = "bid_offers_id")
+    private List<BidOffer> bids;
 
     @CreationTimestamp
     private LocalDateTime createdAt;
