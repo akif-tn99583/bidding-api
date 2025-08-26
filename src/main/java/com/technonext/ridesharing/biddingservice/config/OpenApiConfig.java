@@ -33,8 +33,8 @@ public class OpenApiConfig {
         final String securitySchemeName = "bearerAuth";
         return new OpenAPI()
             .info(new Info()
-                .title("User Service API")
-                .description("Ride Sharing User Service API Documentation")
+                .title("Bidding Service API")
+                .description("Ride Sharing Bidding Service API Documentation")
                 .version("1.0.0"))
             .addSecurityItem(new SecurityRequirement()
                 .addList(securitySchemeName))
