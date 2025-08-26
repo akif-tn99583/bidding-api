@@ -51,5 +51,4 @@ public class ApiRoutes {
         public static final String ACT_ON_BID = "/bidding/{bid_id}";
     }
 
-
 }
