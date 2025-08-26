@@ -12,14 +12,16 @@ import java.time.Instant;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class BiddingResponse {
+public class BidResponse {
 
     private String bidId;
     private String sessionId;
-    private String participantId;
+    private String fromParticipantId;
+    private String toParticipantId;
     private BigDecimal amount;
-    private String currency;
-    private String status;     // e.g. PENDING, ACCEPTED, REJECTED, COUNTERED, CANCELLED
+    private String message;
+    private String status;
     private Instant createdAt;
-    private Instant updatedAt;
+    private boolean autoAcceptTriggered;
+    private String autoAcceptMessage;
 }

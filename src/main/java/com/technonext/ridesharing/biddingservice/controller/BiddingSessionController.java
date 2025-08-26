@@ -13,6 +13,7 @@ import com.technonext.ridesharing.biddingservice.model.dto.response.BiddingSessi
 import com.technonext.ridesharing.biddingservice.model.dto.response.BiddingSessionResponse;
 import com.technonext.ridesharing.biddingservice.model.dto.response.CancelBiddingSessionResponse;
 import com.technonext.ridesharing.biddingservice.model.dto.response.ExtendBiddingSessionResponse;
+import com.technonext.ridesharing.biddingservice.security.constants.AuthorityConstants;
 import com.technonext.ridesharing.biddingservice.service.BiddingSessionService;
 import com.technonext.ridesharing.biddingservice.util.DateTimeUtils;
 import io.swagger.v3.oas.annotations.Operation;
@@ -21,13 +22,14 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.annotation.Secured;
 import org.springframework.web.bind.annotation.*;
 
 import static com.technonext.ridesharing.biddingservice.constant.ApiRoutes.API_VERSION_V1;
 
 @RestController
 @RequestMapping(API_VERSION_V1)
-@Tag(name = "Bidding Session Controller Management")
+@Tag(name = "Bidding Session Management")
 @RequiredArgsConstructor
 @Log4j2
 public class BiddingSessionController {
@@ -38,6 +40,7 @@ public class BiddingSessionController {
             summary = "Create Bidding Session",
             description = "Create a new bidding session for drivers and users"
     )
+    @Secured({AuthorityConstants.ROLE_USER})
     @PostMapping(ApiRoutes.BiddingSessionController.CREATE_SESSION)
     public ResponseEntity<ApiResponse<BiddingSessionResponse>> createBiddingSession(
             @Valid @RequestBody BiddingSessionRequest request
@@ -65,6 +68,7 @@ public class BiddingSessionController {
             summary = "Get Bidding Session Details",
             description = "Fetch session details (visibility based on participant role)"
     )
+    @Secured({AuthorityConstants.ROLE_USER})
     @GetMapping(ApiRoutes.BiddingSessionController.GET_SESSION_DETAILS)
     public ResponseEntity<ApiResponse<BiddingSessionDetailsResponse>> getBiddingSessionDetails(
             @PathVariable("session_id") String sessionId,

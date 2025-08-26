@@ -44,6 +44,12 @@ public class ApiRoutes {
         /** Fetch all active bids for a given participant. */
         public static final String GET_ACTIVE_BIDS = "/bidding/active-bids";
 
+        /** Create a new bid for a session. */
+        public static final String CREATE_BID = "/bidding/bids";
+
+        /** Act on a bid (accept/reject/counter). */
+        public static final String ACT_ON_BID = "/bidding/{bid_id}";
     }
+
 
 }
