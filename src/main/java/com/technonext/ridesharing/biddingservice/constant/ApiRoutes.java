@@ -36,6 +36,11 @@ public class ApiRoutes {
          * Extend the duration of a bidding session by session ID.
          */
         public static final String EXTEND_SESSION = "/bidding/sessions/{session_id}/extend";
+
+        /**
+         * Add drivers of a bidding session by session ID.
+         */
+        public static final String ADD_DRIVERS = "/bidding/sessions/{session_id}/add-drivers";
     }
 
     /** Routes for managing bids. */

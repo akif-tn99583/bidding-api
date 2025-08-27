@@ -23,6 +23,8 @@ import lombok.extern.log4j.Log4j2;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 import static com.technonext.ridesharing.biddingservice.constant.ApiRoutes.API_VERSION_V1;
 
 @RestController
@@ -99,7 +101,7 @@ public class BiddingSessionController {
     )
     @PutMapping(ApiRoutes.BiddingSessionController.CANCEL_SESSION)
     public ResponseEntity<ApiResponse<CancelBiddingSessionResponse>> cancelBiddingSession(
-            @PathVariable("sessionId") String sessionId,
+            @PathVariable("session_id") String sessionId,
             @Valid @RequestBody CancelBiddingSessionRequest request
     ) {
         try {
@@ -127,7 +129,7 @@ public class BiddingSessionController {
     )
     @PutMapping(ApiRoutes.BiddingSessionController.EXTEND_SESSION)
     public ResponseEntity<ApiResponse<ExtendBiddingSessionResponse>> extendBiddingSession(
-            @PathVariable("sessionId") String sessionId,
+            @PathVariable("session_id") String sessionId,
             @Valid @RequestBody ExtendBiddingSessionRequest request
     ) {
         try {
@@ -149,4 +151,28 @@ public class BiddingSessionController {
         }
     }
 
+    @Operation(
+            summary = "Add Drivers to Session",
+            description = "Add additional drivers to an existing bidding session"
+    )
+    @PutMapping(ApiRoutes.BiddingSessionController.ADD_DRIVERS)
+    public ResponseEntity<ApiResponse<Void>> addDriversToSession(
+            @PathVariable("session_id") String sessionId,
+            @Valid @RequestBody List<BiddingSessionRequest.Driver> drivers
+    ) {
+        try {
+            biddingSessionService.addDriversToSession(sessionId, drivers);
+            return ResponseEntity.ok(
+                    ApiResponse.<Void>builder()
+                            .status(BiddingSessionStatusDictionary.DRIVERS_ADDED_SUCCESS.getStatusCode())
+                            .message(BiddingSessionStatusDictionary.DRIVERS_ADDED_SUCCESS.getMessage())
+                            .meta(MetaData.builder()
+                                    .timestamp(DateTimeUtils.getIsoTimestamp())
+                                    .build())
+                            .build()
+            );
+        } catch (BiddingException e) {
+            throw new BadRequestAlertException(e.getMessage(), ENTITY_NAME, e.getErrorCode());
+        }
+    }
 }

@@ -18,6 +18,7 @@ public enum BiddingSessionStatusDictionary {
     SESSION_FETCHED_SUCCESS("102-001-0002-0", "Bidding session fetched successfully"),        // GET /bidding/sessions/{id}
     SESSION_CANCELLED_SUCCESS("102-001-0003-0", "Bidding session cancelled successfully"),    // PUT /bidding/sessions/{id}/cancel
     SESSION_EXTENDED_SUCCESS("102-001-0004-0", "Bidding session timeout extended successfully"), // PUT /bidding/sessions/{id}/extend
+    DRIVERS_ADDED_SUCCESS("102-001-0005-0", "Drivers added successfully to bidding session"), // PUT /bidding/sessions/{id}/add-drivers
 
 
     // =============================

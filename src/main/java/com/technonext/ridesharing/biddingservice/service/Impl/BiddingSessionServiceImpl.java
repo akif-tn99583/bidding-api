@@ -324,6 +324,58 @@ public class BiddingSessionServiceImpl implements BiddingSessionService {
                 .build();
     }
 
+    @Override
+    @Transactional
+    public void addDriversToSession(String sessionId, List<BiddingSessionRequest.Driver> drivers) throws BiddingException {
+        log.info("Adding {} drivers to session {}", drivers.size(), sessionId);
+
+        BiddingSession session = findSessionById(sessionId);
+
+        if (session.getStatus() != SessionStatus.ACTIVE) {
+            throw new BiddingException("Cannot add drivers to inactive session",
+                    BiddingSessionStatusDictionary.SESSION_ALREADY_ENDED.getStatusCode());
+        }
+
+        TripDetails tripDetails = session.getTripDetails();
+        List<String> existingDriverIds = tripDetails.getDriverDetailsList().stream()
+                .map(SessionParticipant::getParticipantId)
+                .toList();
+
+        // Filter out existing drivers
+        List<BiddingSessionRequest.Driver> newDrivers = drivers.stream()
+                .filter(driver -> !existingDriverIds.contains(driver.getParticipantId()))
+                .toList();
+
+        if (newDrivers.isEmpty()) {
+            log.info("No new drivers to add to session {}", sessionId);
+            return;
+        }
+
+        // Create driver participants for new drivers
+        List<SessionParticipant> driverParticipants = newDrivers.stream()
+                .map(this::createDriverParticipant)
+                .toList();
+
+        // Add new drivers to trip details
+        tripDetails.getDriverDetailsList().addAll(driverParticipants);
+        tripDetailsRepository.save(tripDetails);
+
+        // Create bid offers for new drivers
+        for (BiddingSessionRequest.Driver driver : newDrivers) {
+            BidOffer bidOffer = BidOffer.builder()
+                    .bidId(UUID.randomUUID().toString())
+                    .sessionId(sessionId)
+                    .userId(session.getPassengerId())
+                    .driverId(driver.getParticipantId())
+                    .userStatus(BidStatus.PENDING)
+                    .driverStatus(BidStatus.PENDING)
+                    .build();
+            bidOfferRepository.save(bidOffer);
+        }
+
+        log.info("Successfully added {} new drivers to session {}", newDrivers.size(), sessionId);
+    }
+
     private BiddingSession findSessionById(String sessionId) throws BiddingException {
         return biddingSessionRepository.findById(sessionId)
                 .orElseThrow(() -> new BiddingException("Session not found: " + sessionId,

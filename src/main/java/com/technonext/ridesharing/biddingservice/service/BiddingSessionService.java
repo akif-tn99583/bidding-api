@@ -9,6 +9,8 @@ import com.technonext.ridesharing.biddingservice.model.dto.response.BiddingSessi
 import com.technonext.ridesharing.biddingservice.model.dto.response.CancelBiddingSessionResponse;
 import com.technonext.ridesharing.biddingservice.model.dto.response.ExtendBiddingSessionResponse;
 
+import java.util.List;
+
 /**
  * Service interface for managing bidding sessions.
  * <p>
@@ -54,4 +56,7 @@ public interface BiddingSessionService {
      * @throws BiddingException if session cannot be extended
      */
     ExtendBiddingSessionResponse extendBiddingSession(String sessionId, ExtendBiddingSessionRequest request) throws BiddingException;
+
+
+    void addDriversToSession(String sessionId, List<BiddingSessionRequest.Driver> drivers) throws BiddingException;
 }
