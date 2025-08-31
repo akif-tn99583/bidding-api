@@ -1,0 +1,188 @@
+package com.technonext.ridesharing.biddingservice.service.validation;
+
+import com.technonext.ridesharing.biddingservice.model.entity.BiddingSession;
+import com.technonext.ridesharing.biddingservice.model.entity.BidOffer;
+import com.technonext.ridesharing.biddingservice.model.enums.SessionStatus;
+import com.technonext.ridesharing.biddingservice.model.dto.request.BiddingSessionRequest;
+import com.technonext.ridesharing.biddingservice.exception.BiddingException;
+import com.technonext.ridesharing.biddingservice.constant.status_dictionary.BiddingSessionStatusDictionary;
+import com.technonext.ridesharing.biddingservice.constant.status_dictionary.BiddingStatusDictionary;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+
+import java.math.BigDecimal;
+import java.util.List;
+
+@Service
+@Slf4j
+public class ValidationService {
+
+    public void validateBiddingSessionRequest(BiddingSessionRequest request) throws BiddingException {
+        validateTripDetails(request.getTripDetails());
+        validateUserDetails(request.getUser());
+        validateDriverList(request.getDrivers());
+        validateFareDetails(request.getFare());
+        validateBiddingConfig(request.getBiddingConfig());
+        validateLocations(request.getPickup(), request.getDestination());
+    }
+
+    public void validateSessionIsActive(BiddingSession session, String operation) throws BiddingException {
+        if (session.getStatus() != SessionStatus.ACTIVE) {
+            log.warn("Attempted to {} on inactive session: {} with status: {}",
+                    operation, session.getSessionId(), session.getStatus());
+            throw new BiddingException(
+                    String.format("Cannot %s session that is not active", operation),
+                    BiddingSessionStatusDictionary.SESSION_ALREADY_ENDED.getStatusCode()
+            );
+        }
+    }
+
+    public void validateParticipantAuthorization(BidOffer bidOffer, String participantId, String operation) throws BiddingException {
+        boolean isUser = bidOffer.getUserId().equals(participantId);
+        boolean isDriver = bidOffer.getDriverId().equals(participantId);
+
+        if (!isUser && !isDriver) {
+            log.warn("Unauthorized attempt to {} bid {} by participant {}", operation, bidOffer.getBidId(), participantId);
+            throw new BiddingException(
+                    String.format("Participant not authorized to %s this bid", operation),
+                    BiddingStatusDictionary.BID_ACTION_NOT_ALLOWED.getStatusCode()
+            );
+        }
+    }
+
+    public void validatePassengerAccess(BiddingSession session, String participantId) throws BiddingException {
+        if (!session.getPassengerId().equals(participantId)) {
+            log.warn("Non-passenger {} attempted to access session details for session: {}", participantId, session.getSessionId());
+            throw new BiddingException(
+                    "Only passengers can view session details",
+                    BiddingSessionStatusDictionary.SESSION_NOT_FOUND.getStatusCode()
+            );
+        }
+    }
+
+    public void validateCounterBidRequest(BigDecimal counterAmount) throws BiddingException {
+        if (counterAmount == null || counterAmount.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new BiddingException(
+                    "Counter bid amount must be greater than zero",
+                    BiddingStatusDictionary.BID_ACTION_NOT_ALLOWED.getStatusCode()
+            );
+        }
+    }
+
+    public void validateExtensionRequest(int additionalMinutes) throws BiddingException {
+        if (additionalMinutes <= 0) {
+            throw new BiddingException(
+                    "Additional minutes must be greater than zero",
+                    BiddingSessionStatusDictionary.SESSION_ALREADY_ENDED.getStatusCode()
+            );
+        }
+
+        if (additionalMinutes > 60) {
+            throw new BiddingException(
+                    "Cannot extend session by more than 60 minutes at once",
+                    BiddingSessionStatusDictionary.SESSION_ALREADY_ENDED.getStatusCode()
+            );
+        }
+    }
+
+    private void validateTripDetails(BiddingSessionRequest.TripDetails tripDetails) throws BiddingException {
+        if (tripDetails == null) {
+            throw new BiddingException("Trip details cannot be null", HttpStatus.BAD_REQUEST.name());
+        }
+
+        if (isBlank(tripDetails.getTripId())) {
+            throw new BiddingException("Trip ID cannot be empty", HttpStatus.BAD_REQUEST.name());
+        }
+    }
+
+    private void validateUserDetails(BiddingSessionRequest.User user) throws BiddingException {
+        if (user == null) {
+            throw new BiddingException("User details cannot be null", HttpStatus.BAD_REQUEST.name());
+        }
+
+        if (isBlank(user.getParticipantId())) {
+            throw new BiddingException("User participant ID cannot be empty", HttpStatus.BAD_REQUEST.name());
+        }
+
+        if (user.getUserPreference() == null) {
+            throw new BiddingException("User preferences cannot be null", HttpStatus.BAD_REQUEST.name());
+        }
+    }
+
+    private void validateDriverList(List<BiddingSessionRequest.Driver> drivers) throws BiddingException {
+        if (drivers == null || drivers.isEmpty()) {
+            throw new BiddingException("At least one driver must be provided", HttpStatus.BAD_REQUEST.name());
+        }
+
+        for (BiddingSessionRequest.Driver driver : drivers) {
+            if (isBlank(driver.getParticipantId())) {
+                throw new BiddingException("Driver participant ID cannot be empty", HttpStatus.BAD_REQUEST.name());
+            }
+        }
+    }
+
+    private void validateFareDetails(BiddingSessionRequest.Fare fare) throws BiddingException {
+        if (fare == null) {
+            throw new BiddingException("Fare details cannot be null", HttpStatus.BAD_REQUEST.name());
+        }
+
+        if (fare.getSuggestedFare() == null || fare.getSuggestedFare().compareTo(BigDecimal.ZERO) <= 0) {
+            throw new BiddingException("Suggested fare must be greater than zero", HttpStatus.BAD_REQUEST.name());
+        }
+
+        if (fare.getMinFare() != null && fare.getMaxFare() != null) {
+            if (fare.getMinFare().compareTo(fare.getMaxFare()) > 0) {
+                throw new BiddingException("Minimum fare cannot be greater than maximum fare", HttpStatus.BAD_REQUEST.name());
+            }
+        }
+    }
+
+    private void validateBiddingConfig(BiddingSessionRequest.BiddingConfig config) throws BiddingException {
+        if (config == null) {
+            throw new BiddingException("Bidding configuration cannot be null", HttpStatus.BAD_REQUEST.name());
+        }
+
+        if (config.getSessionTimeoutMinutes() <= 0) {
+            throw new BiddingException("Session timeout must be greater than zero", HttpStatus.BAD_REQUEST.name());
+        }
+
+        if (config.getMaxCounterBids() < 0) {
+            throw new BiddingException("Max counter bids cannot be negative", HttpStatus.BAD_REQUEST.name());
+        }
+    }
+
+    private void validateLocations(BiddingSessionRequest.Location pickup, BiddingSessionRequest.Location destination) throws BiddingException {
+        if (pickup == null) {
+            throw new BiddingException("Pickup location cannot be null", HttpStatus.BAD_REQUEST.name());
+        }
+
+        if (destination == null) {
+            throw new BiddingException("Destination location cannot be null", HttpStatus.BAD_REQUEST.name());
+        }
+
+        validateLocationCoordinates(pickup, "Pickup");
+        validateLocationCoordinates(destination, "Destination");
+    }
+
+    private void validateLocationCoordinates(BiddingSessionRequest.Location location, String locationType) throws BiddingException {
+        if (location.getLatitude() == null || location.getLongitude() == null) {
+            throw new BiddingException(locationType + " coordinates cannot be null", HttpStatus.BAD_REQUEST.name());
+        }
+
+        double lat = location.getLatitude();
+        double lng = location.getLongitude();
+
+        if (lat < -90 || lat > 90) {
+            throw new BiddingException(locationType + " latitude must be between -90 and 90", HttpStatus.BAD_REQUEST.name());
+        }
+
+        if (lng < -180 || lng > 180) {
+            throw new BiddingException(locationType + " longitude must be between -180 and 180", HttpStatus.BAD_REQUEST.name());
+        }
+    }
+
+    private boolean isBlank(String str) {
+        return str == null || str.trim().isEmpty();
+    }
+}

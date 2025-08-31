@@ -12,7 +12,6 @@ import java.math.BigDecimal;
 @NoArgsConstructor
 @AllArgsConstructor
 public class BidActionRequest {
-
     private String action;              // e.g. ACCEPT, REJECT, COUNTER
     private BigDecimal counterAmount;   // only applicable if action = COUNTER
     private String message;             // optional note or counter message
