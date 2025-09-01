@@ -74,7 +74,7 @@ public class BiddingSessionServiceImpl implements BiddingSessionService {
         LocalDateTime sessionTimeoutAt = dateTimeService.calculateSessionTimeout(request.getBiddingConfig().getSessionTimeoutMinutes());
         BiddingSession session = biddingSessionRepository.save(biddingSessionMapper.buildBiddingSession(sessionId, request, tripDetails, sessionTimeoutAt));
 
-        createInitialBidOffers(sessionId, request, session.getPassengerId());
+        createInitialBidOffers(session, request, session.getPassengerId());
 
         log.info("Created bidding session {} with {} pre-allocated bid slots", sessionId, request.getDrivers().size());
 
@@ -91,7 +91,7 @@ public class BiddingSessionServiceImpl implements BiddingSessionService {
         validationService.validatePassengerAccess(session, participantId);
 
         // Get all bids for passenger view
-        List<BiddingSessionDetailsResponse.BidDetails> allBids = getAllBidsForSession(sessionId);
+        List<BiddingSessionDetailsResponse.BidDetails> allBids = getAllBidsForSession(session);
 
         // Get all invited driver details
         List<BiddingSessionDetailsResponse.Driver> driverDetails = biddingSessionMapper
@@ -168,25 +168,25 @@ public class BiddingSessionServiceImpl implements BiddingSessionService {
         tripDetailsRepository.save(tripDetails);
 
         // Create bid offers for new drivers
-        createInitialBidOffers(sessionId,
+        createInitialBidOffers(session,
                 BiddingSessionRequest.builder().drivers(newDrivers).build(),
                 session.getPassengerId());
 
         log.info("Successfully added {} new drivers to session {}", newDrivers.size(), sessionId);
     }
 
-    private void createInitialBidOffers(String sessionId, BiddingSessionRequest request, String passengerId) {
-        List<BidOffer> bidOffers = bidMapper.buildInitialBidOffers(sessionId, request, passengerId);
+    private void createInitialBidOffers(BiddingSession session, BiddingSessionRequest request, String passengerId) {
+        List<BidOffer> bidOffers = bidMapper.buildInitialBidOffers(session, request, passengerId);
         bidOfferRepository.saveAll(bidOffers);
     }
 
 
-    private List<BiddingSessionDetailsResponse.BidDetails> getAllBidsForSession(String sessionId) {
-        List<BidOffer> allBids = bidOfferRepository.findBySessionId(sessionId);
+    private List<BiddingSessionDetailsResponse.BidDetails> getAllBidsForSession(BiddingSession session) {
+        List<BidOffer> allBids = bidOfferRepository.findBySession(session);
 
         return allBids.stream()
                 .map(bid -> {
-                    String fromParticipantName = getParticipantName(sessionId, bid.getUserId());
+                    String fromParticipantName = getParticipantName(session, bid.getUserId());
                     return biddingSessionMapper.mapToBidDetailsDto(bid, fromParticipantName);
                 })
                 .sorted(Comparator.comparing(BiddingSessionDetailsResponse.BidDetails::getCreatedAt))
@@ -194,26 +194,20 @@ public class BiddingSessionServiceImpl implements BiddingSessionService {
     }
 
     //Todo: need to figure out a better way to do this
-    private String getParticipantName(String sessionId, String participantId) {
-        try {
-            BiddingSession session = findSessionById(sessionId);
-            TripDetails tripDetails = session.getTripDetails();
+    private String getParticipantName(BiddingSession session, String participantId) {
+        TripDetails tripDetails = session.getTripDetails();
 
-            // Check if it's the user
-            if (tripDetails.getUserDetails().getParticipantId().equals(participantId)) {
-                return tripDetails.getUserDetails().getFullName();
-            }
-
-            // Check if it's one of the drivers
-            return tripDetails.getDriverDetailsList().stream()
-                    .filter(driver -> driver.getParticipantId().equals(participantId))
-                    .findFirst()
-                    .map(SessionParticipant::getFullName)
-                    .orElse("Unknown Participant");
-        } catch (BiddingException e) {
-            log.warn("Could not find participant name for ID: {}", participantId);
-            return "Unknown Participant";
+        // Check if it's the user
+        if (tripDetails.getUserDetails().getParticipantId().equals(participantId)) {
+            return tripDetails.getUserDetails().getFullName();
         }
+
+        // Check if it's one of the drivers
+        return tripDetails.getDriverDetailsList().stream()
+                .filter(driver -> driver.getParticipantId().equals(participantId))
+                .findFirst()
+                .map(SessionParticipant::getFullName)
+                .orElse("Unknown Participant");
     }
 
     private BiddingSession findSessionById(String sessionId) throws BiddingException {

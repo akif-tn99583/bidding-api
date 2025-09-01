@@ -56,8 +56,7 @@ public class BiddingSession {
     @JoinColumn(name = "trip_details_id")
     private TripDetails tripDetails;
 
-    @OneToMany(cascade = CascadeType.ALL)
-    @JoinColumn(name = "bid_offers_id")
+    @OneToMany(mappedBy = "session", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
     private List<BidOffer> bids;
 
     @CreationTimestamp

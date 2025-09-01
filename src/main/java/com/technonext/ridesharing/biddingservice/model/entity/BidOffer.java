@@ -23,13 +23,10 @@ public class BidOffer {
     private String bidId;
 
     @Column(nullable = false)
-    private String sessionId;
+    private String userId;
 
     @Column(nullable = false)
-    private String userId;    // Always the passenger
-
-    @Column(nullable = false)
-    private String driverId;  // Always the driver
+    private String driverId;
 
     @Column
     private BigDecimal amount;
@@ -39,11 +36,15 @@ public class BidOffer {
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private BidStatus userStatus;     // User's view of bid
+    private BidStatus userStatus;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private BidStatus driverStatus;   // Driver's view of bid
+    private BidStatus driverStatus;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "session_id")
+    private BiddingSession session;
 
     @CreationTimestamp
     private LocalDateTime createdAt;

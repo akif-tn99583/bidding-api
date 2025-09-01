@@ -95,7 +95,7 @@ public class BiddingServiceImpl implements BiddingService {
     private boolean checkAndCompleteSession(BidOffer bidOffer) throws BiddingException {
         if (bidOffer.getUserStatus() == BidStatus.ACCEPTED &&
                 bidOffer.getDriverStatus() == BidStatus.ACCEPTED) {
-            BiddingSession session = findSessionById(bidOffer.getSessionId());
+            BiddingSession session = findSessionById(bidOffer.getSession().getSessionId());
             validationService.validateSessionIsActive(session, "complete");
 
             biddingSessionMapper.updateSessionForCompletion(session, bidOffer, dateTimeService.getCurrentDateTime());
