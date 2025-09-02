@@ -18,55 +18,51 @@ public class TripFinderEventPublisher {
     private final KafkaTemplate<String, Object> kafkaTemplate;
 
     public void publishSessionCreated(SessionCreatedEvent event) {
-        sendMessage(KafkaTopics.BIDDING_SESSION_EVENTS, event.getSessionId(), event);
-        log.debug("Published SessionCreated event for session: {}", event.getSessionId());
+        sendMessage(KafkaTopics.BIDDING_SESSION_EVENTS, event);
+        log.debug("Published SessionCreated event");
     }
 
     public void publishSessionCancelled(SessionCancelledEvent event) {
-        sendMessage(KafkaTopics.BIDDING_SESSION_EVENTS, event.getSessionId(), event);
-        log.debug("Published SessionCancelled event for session: {}", event.getSessionId());
+        sendMessage(KafkaTopics.BIDDING_SESSION_EVENTS, event);
+        log.debug("Published SessionCancelled event");
     }
 
     public void publishSessionExtended(SessionExtendedEvent event) {
-        sendMessage(KafkaTopics.BIDDING_SESSION_EVENTS, event.getSessionId(), event);
-        log.debug("Published SessionExtended event for session: {}", event.getSessionId());
+        sendMessage(KafkaTopics.BIDDING_SESSION_EVENTS, event);
+        log.debug("Published SessionExtended event");
     }
 
     public void publishDriversAdded(DriversAddedEvent event) {
-        sendMessage(KafkaTopics.BIDDING_SESSION_EVENTS, event.getSessionId(), event);
-        log.debug("Published DriversAdded event for session: {}", event.getSessionId());
+        sendMessage(KafkaTopics.BIDDING_SESSION_EVENTS, event);
+        log.debug("Published DriversAdded event");
     }
 
     public void publishSessionCompleted(SessionCompletedEvent event) {
-        sendMessage(KafkaTopics.BIDDING_SESSION_EVENTS, event.getSessionId(), event);
-        log.debug("Published SessionCompleted event for session: {}", event.getSessionId());
+        sendMessage(KafkaTopics.BIDDING_SESSION_EVENTS, event);
+        log.debug("Published SessionCompleted event");
     }
 
     public void publishSessionTimeout(SessionTimeoutEvent event) {
-        sendMessage(KafkaTopics.BIDDING_SESSION_EVENTS, event.getSessionId(), event);
-        log.debug("Published SessionTimeout event for session: {}", event.getSessionId());
+        sendMessage(KafkaTopics.BIDDING_SESSION_EVENTS, event);
+        log.debug("Published SessionTimeout event");
     }
 
     public void publishBidActivity(BidActivityEvent event) {
-        sendMessage(KafkaTopics.BIDDING_BID_EVENTS, event.getSessionId(), event);
-        log.debug("Published BidActivity event for session: {} bid: {}", event.getSessionId(), event.getResponse().getBidId());
+        sendMessage(KafkaTopics.BIDDING_BID_EVENTS, event);
+        log.debug("Published BidActivity event for bid: {}", event.getResponse().getBidId());
     }
 
     public void publishError(ErrorEvent event) {
-        sendMessage(KafkaTopics.BIDDING_ERROR_EVENTS, event.getSessionId(), event);
-        log.debug("Published Error event for session: {} error: {}", event.getSessionId(), event.getErrorType());
+        sendMessage(KafkaTopics.BIDDING_ERROR_EVENTS, event);
+        log.debug("Published Error event: {}", event.getErrorType());
     }
 
-    private void sendMessage(String topic, String key, Object payload) {
+    private void sendMessage(String topic, Object payload) {
         try {
-            CompletableFuture<SendResult<String, Object>> future =
-                    kafkaTemplate.send(topic, key, payload);
-
+            CompletableFuture<SendResult<String, Object>> future = kafkaTemplate.send(topic, payload);
             future.whenComplete((result, ex) -> {
-                if (ex == null) {
-                    log.debug("Successfully sent message to topic: {} with key: {}", topic, key);
-                } else {
-                    log.error("Failed to send message to topic: {} with key: {}", topic, key, ex);
+                if (ex != null) {
+                    log.error("Failed to send message to topic: {}", topic, ex);
                 }
             });
         } catch (Exception e) {

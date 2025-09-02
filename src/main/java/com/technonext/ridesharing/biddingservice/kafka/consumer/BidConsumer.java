@@ -3,7 +3,7 @@ package com.technonext.ridesharing.biddingservice.kafka.consumer;
 import com.technonext.ridesharing.biddingservice.constant.KafkaTopics;
 import com.technonext.ridesharing.biddingservice.exception.BiddingException;
 import com.technonext.ridesharing.biddingservice.model.kafka.command.BidActionCommand;
-import com.technonext.ridesharing.biddingservice.service.BiddingService;
+import com.technonext.ridesharing.biddingservice.service.Impl.BiddingCombinedService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.kafka.annotation.KafkaListener;
@@ -15,7 +15,7 @@ import org.springframework.stereotype.Service;
 @Slf4j
 public class BidConsumer {
 
-    private final BiddingService biddingService;
+    private final BiddingCombinedService biddingService;
 
     @KafkaListener(topics = KafkaTopics.BID_ACTION)
     public void handleBidAction(@Payload BidActionCommand command) {

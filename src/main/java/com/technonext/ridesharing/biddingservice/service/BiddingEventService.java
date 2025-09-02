@@ -17,22 +17,19 @@ public class BiddingEventService {
 
     private final TripFinderEventPublisher tripFinderEventPublisher;
     private final WebSocketEventPublisher webSocketEventPublisher;
-    private final BiddingSessionService biddingSessionService;
-    private final BiddingService biddingService;
 
     public void publishSessionCreatedEvents(String sessionId, BiddingSessionResponse response,
-                                            String passengerId, List<String> driverIds) {
+                                            String passengerId, BiddingSessionDetailsResponse userDetails,
+                                            List<String> driverIds, List<ActiveBidsResponse> driversActiveBids) {
         try {
-            // 1. Event to Trip Finder
+            // 1. Trip Finder Event
             SessionCreatedEvent tripFinderEvent = SessionCreatedEvent.builder()
                     .sessionId(sessionId)
                     .response(response)
                     .build();
             tripFinderEventPublisher.publishSessionCreated(tripFinderEvent);
 
-            // 2. Event to WebSocket - User Notification
-            BiddingSessionDetailsResponse userDetails = biddingSessionService
-                    .getBiddingSessionDetails(sessionId, passengerId);
+            // 2. User WebSocket Event
             SessionNotificationEvent userEvent = SessionNotificationEvent.builder()
                     .sessionId(sessionId)
                     .recipient(passengerId)
@@ -41,18 +38,15 @@ public class BiddingEventService {
                     .build();
             webSocketEventPublisher.publishSessionNotification(userEvent);
 
-            // 3. Events to WebSocket - Driver Notifications
-            for (String driverId : driverIds) {
-                List<ActiveBidsResponse> driverActiveBids = biddingService.getActiveBids(driverId);
-                if (!driverActiveBids.isEmpty()) {
-                    BidNotificationEvent driverEvent = BidNotificationEvent.builder()
-                            .sessionId(sessionId)
-                            .recipient(driverId)
-                            .eventType("NEW_SESSION_AVAILABLE")
-                            .payload(driverActiveBids.getFirst())
-                            .build();
-                    webSocketEventPublisher.publishBidNotification(driverEvent);
-                }
+            // 3. Driver WebSocket Events
+            for (int i = 0; i < driverIds.size() && i < driversActiveBids.size(); i++) {
+                BidNotificationEvent driverEvent = BidNotificationEvent.builder()
+                        .sessionId(sessionId)
+                        .recipient(driverIds.get(i))
+                        .eventType("NEW_SESSION_AVAILABLE")
+                        .payload(driversActiveBids.get(i))
+                        .build();
+                webSocketEventPublisher.publishBidNotification(driverEvent);
             }
 
             log.debug("Successfully published session created events for: {}", sessionId);
@@ -63,18 +57,17 @@ public class BiddingEventService {
     }
 
     public void publishSessionCancelledEvents(String sessionId, CancelBiddingSessionResponse response,
-                                              String passengerId, List<String> driverIds) {
+                                              String passengerId, BiddingSessionDetailsResponse userDetails,
+                                              List<String> driverIds, List<ActiveBidsResponse> driversActiveBids) {
         try {
-            // 1. Event to Trip Finder
+            // 1. Trip Finder Event
             SessionCancelledEvent tripFinderEvent = SessionCancelledEvent.builder()
                     .sessionId(sessionId)
                     .response(response)
                     .build();
             tripFinderEventPublisher.publishSessionCancelled(tripFinderEvent);
 
-            // 2. Event to WebSocket - User Notification
-            BiddingSessionDetailsResponse userDetails = biddingSessionService
-                    .getBiddingSessionDetails(sessionId, passengerId);
+            // 2. User WebSocket Event
             SessionNotificationEvent userEvent = SessionNotificationEvent.builder()
                     .sessionId(sessionId)
                     .recipient(passengerId)
@@ -83,18 +76,15 @@ public class BiddingEventService {
                     .build();
             webSocketEventPublisher.publishSessionNotification(userEvent);
 
-            // 3. Events to WebSocket - Driver Notifications
-            for (String driverId : driverIds) {
-                List<ActiveBidsResponse> driverActiveBids = biddingService.getActiveBids(driverId);
-                if (!driverActiveBids.isEmpty()) {
-                    BidNotificationEvent driverEvent = BidNotificationEvent.builder()
-                            .sessionId(sessionId)
-                            .recipient(driverId)
-                            .eventType("SESSION_CANCELLED")
-                            .payload(driverActiveBids.getFirst())
-                            .build();
-                    webSocketEventPublisher.publishBidNotification(driverEvent);
-                }
+            // 3. Driver WebSocket Events
+            for (int i = 0; i < driverIds.size() && i < driversActiveBids.size(); i++) {
+                BidNotificationEvent driverEvent = BidNotificationEvent.builder()
+                        .sessionId(sessionId)
+                        .recipient(driverIds.get(i))
+                        .eventType("SESSION_CANCELLED")
+                        .payload(driversActiveBids.get(i))
+                        .build();
+                webSocketEventPublisher.publishBidNotification(driverEvent);
             }
 
             log.debug("Successfully published session cancelled events for: {}", sessionId);
@@ -105,18 +95,17 @@ public class BiddingEventService {
     }
 
     public void publishSessionExtendedEvents(String sessionId, ExtendBiddingSessionResponse response,
-                                             String passengerId, List<String> driverIds) {
+                                             String passengerId, BiddingSessionDetailsResponse userDetails,
+                                             List<String> driverIds, List<ActiveBidsResponse> driversActiveBids) {
         try {
-            // 1. Event to Trip Finder
+            // 1. Trip Finder Event
             SessionExtendedEvent tripFinderEvent = SessionExtendedEvent.builder()
                     .sessionId(sessionId)
                     .response(response)
                     .build();
             tripFinderEventPublisher.publishSessionExtended(tripFinderEvent);
 
-            // 2. Event to WebSocket - User Notification
-            BiddingSessionDetailsResponse userDetails = biddingSessionService
-                    .getBiddingSessionDetails(sessionId, passengerId);
+            // 2. User WebSocket Event
             SessionNotificationEvent userEvent = SessionNotificationEvent.builder()
                     .sessionId(sessionId)
                     .recipient(passengerId)
@@ -125,18 +114,15 @@ public class BiddingEventService {
                     .build();
             webSocketEventPublisher.publishSessionNotification(userEvent);
 
-            // 3. Events to WebSocket - Driver Notifications
-            for (String driverId : driverIds) {
-                List<ActiveBidsResponse> driverActiveBids = biddingService.getActiveBids(driverId);
-                if (!driverActiveBids.isEmpty()) {
-                    BidNotificationEvent driverEvent = BidNotificationEvent.builder()
-                            .sessionId(sessionId)
-                            .recipient(driverId)
-                            .eventType("SESSION_EXTENDED")
-                            .payload(driverActiveBids.getFirst())
-                            .build();
-                    webSocketEventPublisher.publishBidNotification(driverEvent);
-                }
+            // 3. Driver WebSocket Events
+            for (int i = 0; i < driverIds.size() && i < driversActiveBids.size(); i++) {
+                BidNotificationEvent driverEvent = BidNotificationEvent.builder()
+                        .sessionId(sessionId)
+                        .recipient(driverIds.get(i))
+                        .eventType("SESSION_EXTENDED")
+                        .payload(driversActiveBids.get(i))
+                        .build();
+                webSocketEventPublisher.publishBidNotification(driverEvent);
             }
 
             log.debug("Successfully published session extended events for: {}", sessionId);
@@ -147,9 +133,10 @@ public class BiddingEventService {
     }
 
     public void publishDriversAddedEvents(String sessionId, List<String> addedDriverIds,
-                                          String passengerId, List<String> allDriverIds) {
+                                          String passengerId, BiddingSessionDetailsResponse userDetails,
+                                          List<ActiveBidsResponse> newDriversActiveBids) {
         try {
-            // 1. Event to Trip Finder
+            // 1. Trip Finder Event
             DriversAddedEvent tripFinderEvent = DriversAddedEvent.builder()
                     .sessionId(sessionId)
                     .addedDriverIds(addedDriverIds)
@@ -157,9 +144,7 @@ public class BiddingEventService {
                     .build();
             tripFinderEventPublisher.publishDriversAdded(tripFinderEvent);
 
-            // 2. Event to WebSocket - User Notification (updated session details)
-            BiddingSessionDetailsResponse userDetails = biddingSessionService
-                    .getBiddingSessionDetails(sessionId, passengerId);
+            // 2. User WebSocket Event
             SessionNotificationEvent userEvent = SessionNotificationEvent.builder()
                     .sessionId(sessionId)
                     .recipient(passengerId)
@@ -168,18 +153,15 @@ public class BiddingEventService {
                     .build();
             webSocketEventPublisher.publishSessionNotification(userEvent);
 
-            // 3. Events to WebSocket - Only NEW driver notifications
-            for (String newDriverId : addedDriverIds) {
-                List<ActiveBidsResponse> driverActiveBids = biddingService.getActiveBids(newDriverId);
-                if (!driverActiveBids.isEmpty()) {
-                    BidNotificationEvent driverEvent = BidNotificationEvent.builder()
-                            .sessionId(sessionId)
-                            .recipient(newDriverId)
-                            .eventType("NEW_SESSION_AVAILABLE")
-                            .payload(driverActiveBids.getFirst())
-                            .build();
-                    webSocketEventPublisher.publishBidNotification(driverEvent);
-                }
+            // 3. New Driver WebSocket Events
+            for (int i = 0; i < addedDriverIds.size() && i < newDriversActiveBids.size(); i++) {
+                BidNotificationEvent driverEvent = BidNotificationEvent.builder()
+                        .sessionId(sessionId)
+                        .recipient(addedDriverIds.get(i))
+                        .eventType("NEW_SESSION_AVAILABLE")
+                        .payload(newDriversActiveBids.get(i))
+                        .build();
+                webSocketEventPublisher.publishBidNotification(driverEvent);
             }
 
             log.debug("Successfully published drivers added events for: {}", sessionId);
@@ -190,18 +172,17 @@ public class BiddingEventService {
     }
 
     public void publishBidActionEventsForDriverInitiated(String sessionId, String bidId, String driverId,
-                                                         BidResponse bidResponse, String passengerId) {
+                                                         BidResponse bidResponse, String passengerId,
+                                                         BiddingSessionDetailsResponse passengerDetails) {
         try {
-            // 1. Event to Trip Finder - Bid Activity (contains completion status)
+            // 1. Trip Finder Event
             BidActivityEvent tripFinderEvent = BidActivityEvent.builder()
                     .sessionId(sessionId)
                     .response(bidResponse)
                     .build();
             tripFinderEventPublisher.publishBidActivity(tripFinderEvent);
 
-            // 2. WebSocket Event - Notify PASSENGER
-            BiddingSessionDetailsResponse passengerDetails = biddingSessionService
-                    .getBiddingSessionDetails(sessionId, passengerId);
+            // 2. WebSocket Event - Notify Passenger
             SessionNotificationEvent passengerEvent = SessionNotificationEvent.builder()
                     .sessionId(sessionId)
                     .recipient(passengerId)
@@ -218,26 +199,24 @@ public class BiddingEventService {
     }
 
     public void publishBidActionEventsForPassengerInitiated(String sessionId, String bidId, String passengerId,
-                                                            BidResponse bidResponse, String driverId) {
+                                                            BidResponse bidResponse, String driverId,
+                                                            ActiveBidsResponse driverActiveBids) {
         try {
-            // 1. Event to Trip Finder - Bid Activity (contains completion status)
+            // 1. Trip Finder Event
             BidActivityEvent tripFinderEvent = BidActivityEvent.builder()
                     .sessionId(sessionId)
                     .response(bidResponse)
                     .build();
             tripFinderEventPublisher.publishBidActivity(tripFinderEvent);
 
-            // 2. WebSocket Event - Notify DRIVER
-            List<ActiveBidsResponse> driverActiveBids = biddingService.getActiveBids(driverId);
-            if (!driverActiveBids.isEmpty()) {
-                BidNotificationEvent driverEvent = BidNotificationEvent.builder()
-                        .sessionId(sessionId)
-                        .recipient(driverId)
-                        .eventType("BID_UPDATED")
-                        .payload(driverActiveBids.getFirst())
-                        .build();
-                webSocketEventPublisher.publishBidNotification(driverEvent);
-            }
+            // 2. WebSocket Event - Notify Driver
+            BidNotificationEvent driverEvent = BidNotificationEvent.builder()
+                    .sessionId(sessionId)
+                    .recipient(driverId)
+                    .eventType("BID_UPDATED")
+                    .payload(driverActiveBids)
+                    .build();
+            webSocketEventPublisher.publishBidNotification(driverEvent);
 
             log.debug("Successfully published passenger-initiated bid action events for bid: {}", bidId);
 

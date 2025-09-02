@@ -2,6 +2,7 @@ package com.technonext.ridesharing.biddingservice.service.validation;
 
 import com.technonext.ridesharing.biddingservice.model.entity.BiddingSession;
 import com.technonext.ridesharing.biddingservice.model.entity.BidOffer;
+import com.technonext.ridesharing.biddingservice.model.enums.ParticipantRole;
 import com.technonext.ridesharing.biddingservice.model.enums.SessionStatus;
 import com.technonext.ridesharing.biddingservice.model.dto.request.BiddingSessionRequest;
 import com.technonext.ridesharing.biddingservice.exception.BiddingException;
@@ -38,7 +39,7 @@ public class ValidationService {
         }
     }
 
-    public void validateParticipantAuthorization(BidOffer bidOffer, String participantId, String operation) throws BiddingException {
+    public ParticipantRole validateParticipantAuthorization(BidOffer bidOffer, String participantId, String operation) throws BiddingException {
         boolean isUser = bidOffer.getUserId().equals(participantId);
         boolean isDriver = bidOffer.getDriverId().equals(participantId);
 
@@ -48,6 +49,13 @@ public class ValidationService {
                     String.format("Participant not authorized to %s this bid", operation),
                     BiddingStatusDictionary.BID_ACTION_NOT_ALLOWED.getStatusCode()
             );
+        }
+
+        // Determine participant type
+        if (bidOffer.getUserId().equals(participantId)) {
+            return ParticipantRole.USER;
+        } else {
+            return ParticipantRole.DRIVER;
         }
     }
 

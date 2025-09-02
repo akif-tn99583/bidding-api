@@ -10,6 +10,7 @@ import com.technonext.ridesharing.biddingservice.model.entity.BidOffer;
 import com.technonext.ridesharing.biddingservice.model.entity.BiddingSession;
 import com.technonext.ridesharing.biddingservice.model.enums.BidAction;
 import com.technonext.ridesharing.biddingservice.model.enums.BidStatus;
+import com.technonext.ridesharing.biddingservice.model.enums.ParticipantRole;
 import com.technonext.ridesharing.biddingservice.repository.BidOfferRepository;
 import com.technonext.ridesharing.biddingservice.repository.BiddingSessionRepository;
 import com.technonext.ridesharing.biddingservice.service.BiddingService;
@@ -54,7 +55,7 @@ public class BiddingServiceImpl implements BiddingService {
         log.info("Acting on bid: {} by participant: {} with action: {}", bidId, participantId, request.getAction());
 
         BidOffer bidOffer = findBidById(bidId);
-        validationService.validateParticipantAuthorization(bidOffer, participantId, "act on");
+        ParticipantRole participantRole = validationService.validateParticipantAuthorization(bidOffer, participantId, "act on");
 
         BidAction action = BidAction.valueOf(request.getAction().toUpperCase());
         updateBidStatus(bidOffer, participantId, action, request);

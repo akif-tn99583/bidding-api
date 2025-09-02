@@ -9,7 +9,7 @@ import com.technonext.ridesharing.biddingservice.model.common.MetaData;
 import com.technonext.ridesharing.biddingservice.model.dto.request.BidActionRequest;
 import com.technonext.ridesharing.biddingservice.model.dto.response.ActiveBidsResponse;
 import com.technonext.ridesharing.biddingservice.model.dto.response.BidResponse;
-import com.technonext.ridesharing.biddingservice.service.BiddingService;
+import com.technonext.ridesharing.biddingservice.service.Impl.BiddingCombinedService;
 import com.technonext.ridesharing.biddingservice.util.DateTimeUtils;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -30,7 +30,7 @@ import static com.technonext.ridesharing.biddingservice.constant.ApiRoutes.API_V
 public class BiddingController {
 
     public static final String ENTITY_NAME = "BIDDING";
-    private final BiddingService biddingService;
+    private final BiddingCombinedService biddingService;
 
     @Operation(
             summary = "Get Active Bids",
@@ -41,21 +41,17 @@ public class BiddingController {
     public ResponseEntity<ApiResponse<List<ActiveBidsResponse>>> getActiveBids(
             @RequestParam("participant_id") String participantId
     ) {
-        try {
-            List<ActiveBidsResponse> responses = biddingService.getActiveBids(participantId);
-            return ResponseEntity.ok(
-                    ApiResponse.<List<ActiveBidsResponse>>builder()
-                            .status(BiddingStatusDictionary.ACTIVE_BIDS_FETCHED.getStatusCode())
-                            .message(BiddingStatusDictionary.ACTIVE_BIDS_FETCHED.getMessage())
-                            .data(responses)
-                            .meta(MetaData.builder()
-                                    .timestamp(DateTimeUtils.getIsoTimestamp())
-                                    .build())
-                            .build()
-            );
-        } catch (BiddingException e) {
-            throw new BadRequestAlertException(e.getMessage(), ENTITY_NAME, e.getErrorCode());
-        }
+        List<ActiveBidsResponse> responses = biddingService.getActiveBids(participantId);
+        return ResponseEntity.ok(
+                ApiResponse.<List<ActiveBidsResponse>>builder()
+                        .status(BiddingStatusDictionary.ACTIVE_BIDS_FETCHED.getStatusCode())
+                        .message(BiddingStatusDictionary.ACTIVE_BIDS_FETCHED.getMessage())
+                        .data(responses)
+                        .meta(MetaData.builder()
+                                .timestamp(DateTimeUtils.getIsoTimestamp())
+                                .build())
+                        .build()
+        );
     }
 
 

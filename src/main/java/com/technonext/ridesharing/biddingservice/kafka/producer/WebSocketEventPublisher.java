@@ -20,33 +20,28 @@ public class WebSocketEventPublisher {
     private final KafkaTemplate<String, Object> kafkaTemplate;
 
     public void publishSessionNotification(SessionNotificationEvent event) {
-        sendMessage(KafkaTopics.WEBSOCKET_SESSION_EVENTS, event.getSessionId(), event);
-        log.debug("Published SessionNotification event for session: {} to recipient: {}",
-                event.getSessionId(), event.getRecipient());
+        sendMessage(KafkaTopics.WEBSOCKET_SESSION_EVENTS, event);
+        log.debug("Published SessionNotification event to recipient: {}", event.getRecipient());
     }
 
     public void publishBidNotification(BidNotificationEvent event) {
-        sendMessage(KafkaTopics.WEBSOCKET_BID_EVENTS, event.getSessionId(), event);
-        log.debug("Published BidNotification event for session: {} to recipient: {}",
-                event.getSessionId(), event.getRecipient());
+        sendMessage(KafkaTopics.WEBSOCKET_BID_EVENTS, event);
+        log.debug("Published BidNotification event to recipient: {}", event.getRecipient());
     }
 
     public void publishErrorNotification(ErrorNotificationEvent event) {
-        sendMessage(KafkaTopics.WEBSOCKET_ERROR_EVENTS, event.getSessionId(), event);
-        log.debug("Published ErrorNotification event for session: {} to recipient: {}",
-                event.getSessionId(), event.getRecipient());
+        sendMessage(KafkaTopics.WEBSOCKET_ERROR_EVENTS, event);
+        log.debug("Published ErrorNotification event to recipient: {}", event.getRecipient());
     }
 
-    private void sendMessage(String topic, String key, Object payload) {
+    private void sendMessage(String topic, Object payload) {
         try {
-            CompletableFuture<SendResult<String, Object>> future =
-                    kafkaTemplate.send(topic, key, payload);
-
+            CompletableFuture<SendResult<String, Object>> future = kafkaTemplate.send(topic, payload);
             future.whenComplete((result, ex) -> {
                 if (ex == null) {
-                    log.debug("Successfully sent message to topic: {} with key: {}", topic, key);
+                    log.debug("Message sent to topic: {}", topic);
                 } else {
-                    log.error("Failed to send message to topic: {} with key: {}", topic, key, ex);
+                    log.error("Failed to send message to topic: {}", topic, ex);
                 }
             });
         } catch (Exception e) {
