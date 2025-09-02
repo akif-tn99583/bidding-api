@@ -13,7 +13,7 @@ import com.technonext.ridesharing.biddingservice.model.dto.response.BiddingSessi
 import com.technonext.ridesharing.biddingservice.model.dto.response.BiddingSessionResponse;
 import com.technonext.ridesharing.biddingservice.model.dto.response.CancelBiddingSessionResponse;
 import com.technonext.ridesharing.biddingservice.model.dto.response.ExtendBiddingSessionResponse;
-import com.technonext.ridesharing.biddingservice.service.Impl.BiddingCombinedService;
+import com.technonext.ridesharing.biddingservice.service.BiddingService;
 import com.technonext.ridesharing.biddingservice.util.DateTimeUtils;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -34,7 +34,7 @@ import static com.technonext.ridesharing.biddingservice.constant.ApiRoutes.API_V
 @Log4j2
 public class BiddingSessionController {
     public static final String ENTITY_NAME = "BIDDING_SESSION";
-    private final BiddingCombinedService biddingSessionService;
+    private final BiddingService biddingSessionService;
 
     @Operation(
             summary = "Create Bidding Session",

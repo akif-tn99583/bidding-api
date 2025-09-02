@@ -6,7 +6,7 @@ import com.technonext.ridesharing.biddingservice.model.kafka.command.AddDriversC
 import com.technonext.ridesharing.biddingservice.model.kafka.command.CancelSessionCommand;
 import com.technonext.ridesharing.biddingservice.model.kafka.command.CreateSessionCommand;
 import com.technonext.ridesharing.biddingservice.model.kafka.command.ExtendSessionCommand;
-import com.technonext.ridesharing.biddingservice.service.Impl.BiddingCombinedService;
+import com.technonext.ridesharing.biddingservice.service.BiddingService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.kafka.annotation.KafkaListener;
@@ -18,7 +18,7 @@ import org.springframework.stereotype.Service;
 @Slf4j
 public class SessionConsumer {
 
-    private final BiddingCombinedService biddingSessionService;
+    private final BiddingService biddingSessionService;
 
     @KafkaListener(topics = KafkaTopics.SESSION_CREATE)
     public void handleSessionCreate(@Payload CreateSessionCommand command) {

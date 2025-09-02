@@ -9,7 +9,7 @@ import com.technonext.ridesharing.biddingservice.model.common.MetaData;
 import com.technonext.ridesharing.biddingservice.model.dto.request.BidActionRequest;
 import com.technonext.ridesharing.biddingservice.model.dto.response.ActiveBidsResponse;
 import com.technonext.ridesharing.biddingservice.model.dto.response.BidResponse;
-import com.technonext.ridesharing.biddingservice.service.Impl.BiddingCombinedService;
+import com.technonext.ridesharing.biddingservice.service.BiddingService;
 import com.technonext.ridesharing.biddingservice.util.DateTimeUtils;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -30,7 +30,7 @@ import static com.technonext.ridesharing.biddingservice.constant.ApiRoutes.API_V
 public class BiddingController {
 
     public static final String ENTITY_NAME = "BIDDING";
-    private final BiddingCombinedService biddingService;
+    private final BiddingService biddingService;
 
     @Operation(
             summary = "Get Active Bids",
