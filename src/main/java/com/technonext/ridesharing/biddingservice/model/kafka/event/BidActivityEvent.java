@@ -12,8 +12,5 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class BidActivityEvent {
     private String sessionId;
-    private String bidId;
-    private String participantId;
-    private String action; // ACCEPT, REJECT, COUNTER
-    private BidResponse response;
+    private BidResponse response; // Contains everything needed
 }

@@ -49,7 +49,7 @@ public class TripFinderEventPublisher {
 
     public void publishBidActivity(BidActivityEvent event) {
         sendMessage(KafkaTopics.BIDDING_BID_EVENTS, event.getSessionId(), event);
-        log.debug("Published BidActivity event for session: {} bid: {}", event.getSessionId(), event.getBidId());
+        log.debug("Published BidActivity event for session: {} bid: {}", event.getSessionId(), event.getResponse().getBidId());
     }
 
     public void publishError(ErrorEvent event) {
