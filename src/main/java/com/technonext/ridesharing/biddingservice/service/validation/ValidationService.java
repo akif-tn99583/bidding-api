@@ -119,13 +119,11 @@ public class ValidationService {
     }
 
     private void validateDriverList(List<BiddingSessionRequest.Driver> drivers) throws BiddingException {
-        if (drivers == null || drivers.isEmpty()) {
-            throw new BiddingException("At least one driver must be provided", HttpStatus.BAD_REQUEST.name());
-        }
-
-        for (BiddingSessionRequest.Driver driver : drivers) {
-            if (isBlank(driver.getParticipantId())) {
-                throw new BiddingException("Driver participant ID cannot be empty", HttpStatus.BAD_REQUEST.name());
+        if (!drivers.isEmpty()) {
+            for (BiddingSessionRequest.Driver driver : drivers) {
+                if (isBlank(driver.getParticipantId())) {
+                    throw new BiddingException("Driver participant ID cannot be empty", HttpStatus.BAD_REQUEST.name());
+                }
             }
         }
     }
