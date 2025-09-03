@@ -1,0 +1,227 @@
+package com.technonext.ridesharing.biddingservice.service;
+
+import com.technonext.ridesharing.biddingservice.kafka.producer.TripFinderEventPublisher;
+import com.technonext.ridesharing.biddingservice.kafka.producer.WebSocketEventPublisher;
+import com.technonext.ridesharing.biddingservice.model.dto.response.*;
+import com.technonext.ridesharing.biddingservice.model.kafka.event.*;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+
+@Service
+@RequiredArgsConstructor
+@Slf4j
+public class BiddingEventService {
+
+    private final TripFinderEventPublisher tripFinderEventPublisher;
+    private final WebSocketEventPublisher webSocketEventPublisher;
+
+    public void publishSessionCreatedEvents(String sessionId, BiddingSessionResponse response,
+                                            String passengerId, BiddingSessionDetailsResponse userDetails,
+                                            List<String> driverIds, List<ActiveBidsResponse> driversActiveBids) {
+        try {
+            // 1. Trip Finder Event
+            SessionCreatedEvent tripFinderEvent = SessionCreatedEvent.builder()
+                    .sessionId(sessionId)
+                    .response(response)
+                    .build();
+            tripFinderEventPublisher.publishSessionCreated(tripFinderEvent);
+
+            // 2. User WebSocket Event
+            SessionNotificationEvent userEvent = SessionNotificationEvent.builder()
+                    .sessionId(sessionId)
+                    .recipient(passengerId)
+                    .eventType("SESSION_CREATED")
+                    .payload(userDetails)
+                    .build();
+            webSocketEventPublisher.publishSessionNotification(userEvent);
+
+            // 3. Driver WebSocket Events
+            for (int i = 0; i < driverIds.size() && i < driversActiveBids.size(); i++) {
+                BidNotificationEvent driverEvent = BidNotificationEvent.builder()
+                        .sessionId(sessionId)
+                        .recipient(driverIds.get(i))
+                        .eventType("NEW_SESSION_AVAILABLE")
+                        .payload(driversActiveBids.get(i))
+                        .build();
+                webSocketEventPublisher.publishBidNotification(driverEvent);
+            }
+
+            log.debug("Successfully published session created events for: {}", sessionId);
+
+        } catch (Exception e) {
+            log.error("Failed to publish session created events for: {}", sessionId, e);
+        }
+    }
+
+    public void publishSessionCancelledEvents(String sessionId, CancelBiddingSessionResponse response,
+                                              String passengerId, BiddingSessionDetailsResponse userDetails,
+                                              List<String> driverIds, List<ActiveBidsResponse> driversActiveBids) {
+        try {
+            // 1. Trip Finder Event
+            SessionCancelledEvent tripFinderEvent = SessionCancelledEvent.builder()
+                    .sessionId(sessionId)
+                    .response(response)
+                    .build();
+            tripFinderEventPublisher.publishSessionCancelled(tripFinderEvent);
+
+            // 2. User WebSocket Event
+            SessionNotificationEvent userEvent = SessionNotificationEvent.builder()
+                    .sessionId(sessionId)
+                    .recipient(passengerId)
+                    .eventType("SESSION_CANCELLED")
+                    .payload(userDetails)
+                    .build();
+            webSocketEventPublisher.publishSessionNotification(userEvent);
+
+            // 3. Driver WebSocket Events
+            for (int i = 0; i < driverIds.size() && i < driversActiveBids.size(); i++) {
+                BidNotificationEvent driverEvent = BidNotificationEvent.builder()
+                        .sessionId(sessionId)
+                        .recipient(driverIds.get(i))
+                        .eventType("SESSION_CANCELLED")
+                        .payload(driversActiveBids.get(i))
+                        .build();
+                webSocketEventPublisher.publishBidNotification(driverEvent);
+            }
+
+            log.debug("Successfully published session cancelled events for: {}", sessionId);
+
+        } catch (Exception e) {
+            log.error("Failed to publish session cancelled events for: {}", sessionId, e);
+        }
+    }
+
+    public void publishSessionExtendedEvents(String sessionId, ExtendBiddingSessionResponse response,
+                                             String passengerId, BiddingSessionDetailsResponse userDetails,
+                                             List<String> driverIds, List<ActiveBidsResponse> driversActiveBids) {
+        try {
+            // 1. Trip Finder Event
+            SessionExtendedEvent tripFinderEvent = SessionExtendedEvent.builder()
+                    .sessionId(sessionId)
+                    .response(response)
+                    .build();
+            tripFinderEventPublisher.publishSessionExtended(tripFinderEvent);
+
+            // 2. User WebSocket Event
+            SessionNotificationEvent userEvent = SessionNotificationEvent.builder()
+                    .sessionId(sessionId)
+                    .recipient(passengerId)
+                    .eventType("SESSION_EXTENDED")
+                    .payload(userDetails)
+                    .build();
+            webSocketEventPublisher.publishSessionNotification(userEvent);
+
+            // 3. Driver WebSocket Events
+            for (int i = 0; i < driverIds.size() && i < driversActiveBids.size(); i++) {
+                BidNotificationEvent driverEvent = BidNotificationEvent.builder()
+                        .sessionId(sessionId)
+                        .recipient(driverIds.get(i))
+                        .eventType("SESSION_EXTENDED")
+                        .payload(driversActiveBids.get(i))
+                        .build();
+                webSocketEventPublisher.publishBidNotification(driverEvent);
+            }
+
+            log.debug("Successfully published session extended events for: {}", sessionId);
+
+        } catch (Exception e) {
+            log.error("Failed to publish session extended events for: {}", sessionId, e);
+        }
+    }
+
+    public void publishDriversAddedEvents(String sessionId, List<String> addedDriverIds,
+                                          String passengerId, BiddingSessionDetailsResponse userDetails,
+                                          List<ActiveBidsResponse> newDriversActiveBids) {
+        try {
+            // 1. Trip Finder Event
+            DriversAddedEvent tripFinderEvent = DriversAddedEvent.builder()
+                    .sessionId(sessionId)
+                    .addedDriverIds(addedDriverIds)
+                    .message("Successfully added drivers to session")
+                    .build();
+            tripFinderEventPublisher.publishDriversAdded(tripFinderEvent);
+
+            // 2. User WebSocket Event
+            SessionNotificationEvent userEvent = SessionNotificationEvent.builder()
+                    .sessionId(sessionId)
+                    .recipient(passengerId)
+                    .eventType("DRIVERS_ADDED")
+                    .payload(userDetails)
+                    .build();
+            webSocketEventPublisher.publishSessionNotification(userEvent);
+
+            // 3. New Driver WebSocket Events
+            for (int i = 0; i < addedDriverIds.size() && i < newDriversActiveBids.size(); i++) {
+                BidNotificationEvent driverEvent = BidNotificationEvent.builder()
+                        .sessionId(sessionId)
+                        .recipient(addedDriverIds.get(i))
+                        .eventType("NEW_SESSION_AVAILABLE")
+                        .payload(newDriversActiveBids.get(i))
+                        .build();
+                webSocketEventPublisher.publishBidNotification(driverEvent);
+            }
+
+            log.debug("Successfully published drivers added events for: {}", sessionId);
+
+        } catch (Exception e) {
+            log.error("Failed to publish drivers added events for: {}", sessionId, e);
+        }
+    }
+
+    public void publishBidActionEventsForDriverInitiated(String sessionId, String bidId, String driverId,
+                                                         BidResponse bidResponse, String passengerId,
+                                                         BiddingSessionDetailsResponse passengerDetails) {
+        try {
+            // 1. Trip Finder Event
+            BidActivityEvent tripFinderEvent = BidActivityEvent.builder()
+                    .sessionId(sessionId)
+                    .response(bidResponse)
+                    .build();
+            tripFinderEventPublisher.publishBidActivity(tripFinderEvent);
+
+            // 2. WebSocket Event - Notify Passenger
+            SessionNotificationEvent passengerEvent = SessionNotificationEvent.builder()
+                    .sessionId(sessionId)
+                    .recipient(passengerId)
+                    .eventType("BID_UPDATED")
+                    .payload(passengerDetails)
+                    .build();
+            webSocketEventPublisher.publishSessionNotification(passengerEvent);
+
+            log.debug("Successfully published driver-initiated bid action events for bid: {}", bidId);
+
+        } catch (Exception e) {
+            log.error("Failed to publish driver-initiated bid action events for bid: {}", bidId, e);
+        }
+    }
+
+    public void publishBidActionEventsForPassengerInitiated(String sessionId, String bidId, String passengerId,
+                                                            BidResponse bidResponse, String driverId,
+                                                            ActiveBidsResponse driverActiveBids) {
+        try {
+            // 1. Trip Finder Event
+            BidActivityEvent tripFinderEvent = BidActivityEvent.builder()
+                    .sessionId(sessionId)
+                    .response(bidResponse)
+                    .build();
+            tripFinderEventPublisher.publishBidActivity(tripFinderEvent);
+
+            // 2. WebSocket Event - Notify Driver
+            BidNotificationEvent driverEvent = BidNotificationEvent.builder()
+                    .sessionId(sessionId)
+                    .recipient(driverId)
+                    .eventType("BID_UPDATED")
+                    .payload(driverActiveBids)
+                    .build();
+            webSocketEventPublisher.publishBidNotification(driverEvent);
+
+            log.debug("Successfully published passenger-initiated bid action events for bid: {}", bidId);
+
+        } catch (Exception e) {
+            log.error("Failed to publish passenger-initiated bid action events for bid: {}", bidId, e);
+        }
+    }
+}

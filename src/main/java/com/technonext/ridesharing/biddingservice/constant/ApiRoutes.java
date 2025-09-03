@@ -25,17 +25,22 @@ public class ApiRoutes {
         /**
          * Get details of a bidding session by session ID.
          */
-        public static final String GET_SESSION_DETAILS = "/bidding/sessions/{sessionId}";
+        public static final String GET_SESSION_DETAILS = "/bidding/sessions/{session_id}";
 
         /**
          * Cancel an active bidding session by session ID.
          */
-        public static final String CANCEL_SESSION = "/bidding/sessions/{sessionId}/cancel";
+        public static final String CANCEL_SESSION = "/bidding/sessions/{session_id}/cancel";
 
         /**
          * Extend the duration of a bidding session by session ID.
          */
-        public static final String EXTEND_SESSION = "/bidding/sessions/{sessionId}/extend";
+        public static final String EXTEND_SESSION = "/bidding/sessions/{session_id}/extend";
+
+        /**
+         * Add drivers of a bidding session by session ID.
+         */
+        public static final String ADD_DRIVERS = "/bidding/sessions/{session_id}/add-drivers";
     }
 
     /** Routes for managing bids. */

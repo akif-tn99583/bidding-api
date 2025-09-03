@@ -1,6 +1,18 @@
 spring:
   application:
     name: biddingservice
+  kafka:
+    bootstrap-servers: ${SPRING_KAFKA_HOST:localhost}:${SPRING_KAFKA_PORT:9092}
+    consumer:
+      group-id: ${SPRING_KAFKA_CONSUMER_GROUP_ID:bidding-service-group}
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      auto-offset-reset: earliest
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+    properties:
+      spring.json.trusted.packages: "*"
 
   datasource:
     url: jdbc:postgresql://${SPRING_POSTGRES_HOST:localhost}:${SPRING_POSTGRES_PORT:5432}/${SPRING_POSTGRES_DB:biddingservice}
@@ -14,11 +26,11 @@ spring:
 
   jpa:
     hibernate:
-      ddl-auto: validate
+      ddl-auto: create
     properties:
       hibernate:
         dialect: org.hibernate.dialect.PostgreSQLDialect
-        format_sql: true
+        format_sql: false
     show-sql: false
   data:
     redis:
@@ -77,37 +89,4 @@ springdoc:
     path: /swagger-ui.html
     enabled: true
 
-logging:
-  level:
-    root: INFO
-    com.technonext: DEBUG
-    org.hibernate.SQL: DEBUG
-    org.springframework.jdbc.core.JdbcTemplate: DEBUG
-    io.grpc: DEBUG
-    net.devh.boot.grpc.client: DEBUG
-    org.apache.kafka.clients.NetworkClient: WARN
-    org.apache.kafka.clients: WARN
-    # Tracing related logging
-    io.micrometer.tracing: INFO
-    io.opentelemetry: WARN
 
-  # Add trace correlation to logs (enhanced pattern)
-  pattern:
-    level: '%5p [${spring.application.name:},%X{traceId:-},%X{spanId:-}]'
-
-# OpenTelemetry configuration for Grafana Tempo
-otel:
-  exporter:
-    otlp:
-      endpoint: ${TEMPO_ENDPOINT:http://localhost:4317}  # Grafana Tempo endpoint
-      headers: ${TEMPO_HEADERS:}  # Optional headers for Tempo
-  service:
-    name: ride-share-notification-service
-    version: 1.0.0
-  resource:
-    attributes:
-      service.name: ride-share-notification-service
-      service.version: 1.0.0
-      deployment.environment: ${ENVIRONMENT:development}
-      service.namespace: rideshare
-      service.instance.id: ${HOSTNAME:${random.uuid}}
