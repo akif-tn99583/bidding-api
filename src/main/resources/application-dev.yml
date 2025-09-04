@@ -2,3 +2,10 @@ spring:
   config:
     activate:
       on-profile: dev
+
+gateway:
+  url: ${GATEWAY_URL:localhost}
+
+feign:
+  client:
+    trip-finder: ${gateway.url}/tripfinderapi
