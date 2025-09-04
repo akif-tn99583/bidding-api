@@ -184,10 +184,10 @@ public class BiddingEventService {
 //                    .build();
             TripFinderNotifyEvent tripFinderNotifyEvent = TripFinderNotifyEvent.builder()
                     .participantId(driverId)
-                    .participantType(ParticipantRole.DRIVER.name())
+                    .participantType(ParticipantRole.DRIVER.name().toLowerCase())
                     .acceptedDriverId(null)
                     .tripRequestId(passengerDetails.getTripDetails().getClientTripRequestId())
-                    .status(BidStatus.ACCEPTED.name())
+                    .status(BidStatus.ACCEPT.name().toLowerCase())
                     .build();
             tripFinderEventPublisher.publishBidActivity(tripFinderNotifyEvent);
 
@@ -218,10 +218,10 @@ public class BiddingEventService {
 //                    .build();
             TripFinderNotifyEvent tripFinderNotifyEvent = TripFinderNotifyEvent.builder()
                     .participantId(passengerId)
-                    .participantType(ParticipantRole.USER.name())
+                    .participantType(ParticipantRole.USER.name().toLowerCase())
                     .acceptedDriverId(bidResponse.getToParticipantId())
                     .tripRequestId(tripRequestId)
-                    .status(bidResponse.getStatus())
+                    .status(bidResponse.getStatus().toLowerCase())
                     .build();
             tripFinderEventPublisher.publishBidActivity(tripFinderNotifyEvent);
 
