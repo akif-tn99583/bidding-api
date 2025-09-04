@@ -23,6 +23,7 @@ public class BiddingConfig {
     private Integer sessionTimeoutMinutes;
     private Integer participantTimeoutSeconds;
     private Integer maxCounterBids;
+//    private Boolean biddingEnabled;
 
     @CreationTimestamp
     private LocalDateTime createdAt;

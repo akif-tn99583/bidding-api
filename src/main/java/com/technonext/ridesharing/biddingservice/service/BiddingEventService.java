@@ -3,6 +3,8 @@ package com.technonext.ridesharing.biddingservice.service;
 import com.technonext.ridesharing.biddingservice.kafka.producer.TripFinderEventPublisher;
 import com.technonext.ridesharing.biddingservice.kafka.producer.WebSocketEventPublisher;
 import com.technonext.ridesharing.biddingservice.model.dto.response.*;
+import com.technonext.ridesharing.biddingservice.model.enums.BidStatus;
+import com.technonext.ridesharing.biddingservice.model.enums.ParticipantRole;
 import com.technonext.ridesharing.biddingservice.model.kafka.event.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -176,11 +178,18 @@ public class BiddingEventService {
                                                          BiddingSessionDetailsResponse passengerDetails) {
         try {
             // 1. Trip Finder Event
-            BidActivityEvent tripFinderEvent = BidActivityEvent.builder()
-                    .sessionId(sessionId)
-                    .response(bidResponse)
+//            BidActivityEvent tripFinderEvent = BidActivityEvent.builder()
+//                    .sessionId(sessionId)
+//                    .response(bidResponse)
+//                    .build();
+            TripFinderNotifyEvent tripFinderNotifyEvent = TripFinderNotifyEvent.builder()
+                    .participantId(driverId)
+                    .participantType(ParticipantRole.DRIVER.name())
+                    .acceptedDriverId(null)
+                    .tripRequestId(passengerDetails.getTripDetails().getClientTripRequestId())
+                    .status(BidStatus.ACCEPTED.name())
                     .build();
-            tripFinderEventPublisher.publishBidActivity(tripFinderEvent);
+            tripFinderEventPublisher.publishBidActivity(tripFinderNotifyEvent);
 
             // 2. WebSocket Event - Notify Passenger
             SessionNotificationEvent passengerEvent = SessionNotificationEvent.builder()
@@ -200,14 +209,21 @@ public class BiddingEventService {
 
     public void publishBidActionEventsForPassengerInitiated(String sessionId, String bidId, String passengerId,
                                                             BidResponse bidResponse, String driverId,
-                                                            ActiveBidsResponse driverActiveBids) {
+                                                            ActiveBidsResponse driverActiveBids, String tripRequestId) {
         try {
             // 1. Trip Finder Event
-            BidActivityEvent tripFinderEvent = BidActivityEvent.builder()
-                    .sessionId(sessionId)
-                    .response(bidResponse)
+//            BidActivityEvent tripFinderEvent = BidActivityEvent.builder()
+//                    .sessionId(sessionId)
+//                    .response(bidResponse)
+//                    .build();
+            TripFinderNotifyEvent tripFinderNotifyEvent = TripFinderNotifyEvent.builder()
+                    .participantId(passengerId)
+                    .participantType(ParticipantRole.USER.name())
+                    .acceptedDriverId(bidResponse.getToParticipantId())
+                    .tripRequestId(tripRequestId)
+                    .status(bidResponse.getStatus())
                     .build();
-            tripFinderEventPublisher.publishBidActivity(tripFinderEvent);
+            tripFinderEventPublisher.publishBidActivity(tripFinderNotifyEvent);
 
             // 2. WebSocket Event - Notify Driver
             BidNotificationEvent driverEvent = BidNotificationEvent.builder()

@@ -47,9 +47,9 @@ public class TripFinderEventPublisher {
         log.debug("Published SessionTimeout event");
     }
 
-    public void publishBidActivity(BidActivityEvent event) {
+    public void publishBidActivity(TripFinderNotifyEvent event) {
         sendMessage(KafkaTopics.BIDDING_BID_EVENTS, event);
-        log.debug("Published BidActivity event for bid: {}", event.getResponse().getBidId());
+//        log.debug("Published BidActivity event for bid: {}", event.getResponse().getBidId());
     }
 
     public void publishError(ErrorEvent event) {

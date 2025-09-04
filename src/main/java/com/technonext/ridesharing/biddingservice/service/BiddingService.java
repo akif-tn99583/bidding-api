@@ -17,6 +17,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.Comparator;
@@ -207,7 +208,7 @@ public class BiddingService {
 
     // ========================= BIDDING BID METHODS =========================
 
-    public List<ActiveBidsResponse> getActiveBids(String participantId)  {
+    public List<ActiveBidsResponse> getActiveBids(String participantId) {
         log.info("Getting active bids for driver: {}", participantId);
         List<BiddingSession> activeSessions = biddingSessionRepository.findActiveSessionsByDriverId(participantId);
         return Collections.singletonList(bidMapper.buildActiveBidsResponse(activeSessions, participantId));
@@ -225,26 +226,37 @@ public class BiddingService {
 
         BidOffer bidOffer = findBidById(bidId);
         ParticipantRole participantRole = validationService.validateParticipantAuthorization(bidOffer, participantId, "act on");
+        BiddingSession session = findSessionById(bidOffer.getSessionId());
 
         BidAction action = BidAction.valueOf(request.getAction().toUpperCase());
         updateBidStatus(bidOffer, participantId, action, request);
         bidOfferRepository.save(bidOffer);
 
         boolean sessionCompleted = checkAndCompleteSession(bidOffer);
+        if (!sessionCompleted && participantRole == ParticipantRole.DRIVER) {
+            if (checkAutoAccept(session, bidOffer.getAmount())) {
+                log.info("Auto-accept conditions met for session: {} by driver: {} with amount: {}",
+                        session.getSessionId(), bidOffer.getDriverId(), bidOffer.getAmount());
+                bidOffer.setDriverStatus(BidStatus.ACCEPTED);
+                bidOffer.setUserStatus(BidStatus.ACCEPTED);
+                bidOfferRepository.save(bidOffer);
+                sessionCompleted = checkAndCompleteSession(bidOffer);
+            }
+        }
+
 
         BidResponse bidResponse = bidMapper.buildBidResponse(bidOffer, participantId, sessionCompleted, false);
 
         // ======= PUBLISH BID EVENTS =======
-        BiddingSession session = findSessionById(bidOffer.getSessionId());
         String passengerId = session.getPassengerId();
         String driverId = bidOffer.getDriverId();
-
+        String tripRequestId = session.getTripDetails().getClientTripRequestId();
         if (participantRole == ParticipantRole.DRIVER) {
             BiddingSessionDetailsResponse passengerDetails = getBiddingSessionDetails(session.getSessionId(), passengerId);
             biddingEventService.publishBidActionEventsForDriverInitiated(session.getSessionId(), bidId, participantId, bidResponse, passengerId, passengerDetails);
         } else {
             ActiveBidsResponse driverActiveBids = getActiveBids(driverId).getFirst();
-            biddingEventService.publishBidActionEventsForPassengerInitiated(session.getSessionId(), bidId, participantId, bidResponse, driverId, driverActiveBids);
+            biddingEventService.publishBidActionEventsForPassengerInitiated(session.getSessionId(), bidId, participantId, bidResponse, driverId, driverActiveBids, tripRequestId);
         }
 
         return bidResponse;
@@ -322,8 +334,7 @@ public class BiddingService {
     }
 
     private boolean checkAndCompleteSession(BidOffer bidOffer) throws BiddingException {
-        if (bidOffer.getUserStatus() == BidStatus.ACCEPTED &&
-                bidOffer.getDriverStatus() == BidStatus.ACCEPTED) {
+        if (bidOffer.getUserStatus() == BidStatus.ACCEPTED) {
 
             BiddingSession session = findSessionById(bidOffer.getSessionId());
             validationService.validateSessionIsActive(session, "complete");
@@ -336,6 +347,10 @@ public class BiddingService {
             return true;
         }
         return false;
+    }
+
+    private boolean checkAutoAccept(BiddingSession session, BigDecimal driverAmount) {
+        return session.isAutoAcceptEnabled() && driverAmount.compareTo(session.getAutoAcceptPrice()) <= 0;
     }
 
     private BidOffer findBidById(String bidId) throws BiddingException {
