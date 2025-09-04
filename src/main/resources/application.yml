@@ -52,6 +52,10 @@ jwt:
 tsid:
   node-id: 456
 
+feign:
+  client:
+    trip-finder: localhost:8083
+
 server:
   port: ${SPRING_SERVER_PORT:8088}
   servlet:
