@@ -237,8 +237,8 @@ public class BiddingService {
             if (checkAutoAccept(session, bidOffer.getAmount())) {
                 log.info("Auto-accept conditions met for session: {} by driver: {} with amount: {}",
                         session.getSessionId(), bidOffer.getDriverId(), bidOffer.getAmount());
-                bidOffer.setDriverStatus(BidStatus.ACCEPTED);
-                bidOffer.setUserStatus(BidStatus.ACCEPTED);
+                bidOffer.setDriverStatus(BidStatus.ACCEPT);
+                bidOffer.setUserStatus(BidStatus.ACCEPT);
                 bidOfferRepository.save(bidOffer);
                 sessionCompleted = checkAndCompleteSession(bidOffer);
             }
@@ -311,8 +311,8 @@ public class BiddingService {
         boolean isUser = bidOffer.getUserId().equals(participantId);
 
         switch (action) {
-            case ACCEPT -> setBidStatus(bidOffer, isUser, BidStatus.ACCEPTED);
-            case REJECT -> setBidStatus(bidOffer, isUser, BidStatus.REJECTED);
+            case ACCEPT -> setBidStatus(bidOffer, isUser, BidStatus.ACCEPT);
+            case REJECT -> setBidStatus(bidOffer, isUser, BidStatus.DECLINE);
             case COUNTER -> handleCounterBid(bidOffer, request);
         }
     }
@@ -334,7 +334,7 @@ public class BiddingService {
     }
 
     private boolean checkAndCompleteSession(BidOffer bidOffer) throws BiddingException {
-        if (bidOffer.getUserStatus() == BidStatus.ACCEPTED) {
+        if (bidOffer.getUserStatus() == BidStatus.ACCEPT) {
 
             BiddingSession session = findSessionById(bidOffer.getSessionId());
             validationService.validateSessionIsActive(session, "complete");
