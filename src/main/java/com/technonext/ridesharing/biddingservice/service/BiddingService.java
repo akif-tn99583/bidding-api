@@ -19,10 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
-import java.util.Collections;
-import java.util.Comparator;
-import java.util.List;
-import java.util.UUID;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
@@ -350,7 +347,7 @@ public class BiddingService {
     }
 
     private boolean checkAutoAccept(BiddingSession session, BigDecimal driverAmount) {
-        return session.isAutoAcceptEnabled() && driverAmount.compareTo(session.getAutoAcceptPrice()) <= 0;
+        return session.isAutoAcceptEnabled() && (Objects.nonNull(driverAmount) && driverAmount.compareTo(session.getAutoAcceptPrice()) <= 0);
     }
 
     private BidOffer findBidById(String bidId) throws BiddingException {
