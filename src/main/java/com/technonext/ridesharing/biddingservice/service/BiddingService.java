@@ -256,6 +256,29 @@ public class BiddingService {
             biddingEventService.publishBidActionEventsForPassengerInitiated(session.getSessionId(), bidId, participantId, bidResponse, driverId, driverActiveBids, tripRequestId);
         }
 
+        // ======= PUBLISH SESSION COMPLETED EVENTS (if session is completed) =======
+        if (sessionCompleted) {
+            BiddingSessionDetailsResponse passengerDetails = getBiddingSessionDetails(session.getSessionId(), passengerId);
+            List<String> allDriverIds = session.getTripDetails().getDriverDetailsList().stream()
+                    .map(SessionParticipant::getParticipantId).toList();
+            List<ActiveBidsResponse> allDriversActiveBids = allDriverIds.stream()
+                    .map(dId -> getActiveBids(dId).getFirst())
+                    .toList();
+
+            biddingEventService.publishSessionCompletedEvents(
+                    session.getSessionId(),
+                    session.getSelectedDriverId(),
+                    session.getFinalAgreedFare(),
+                    session.getSelectionMethod().name(),
+                    session.getCompletedAt(),
+                    passengerId,
+                    passengerDetails,
+                    allDriverIds,
+                    tripRequestId,
+                    allDriversActiveBids
+            );
+        }
+
         return bidResponse;
     }
 
