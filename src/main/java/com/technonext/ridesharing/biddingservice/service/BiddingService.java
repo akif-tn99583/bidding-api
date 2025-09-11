@@ -224,9 +224,13 @@ public class BiddingService {
         BidOffer bidOffer = findBidById(bidId);
         ParticipantRole participantRole = validationService.validateParticipantAuthorization(bidOffer, participantId, "act on");
         BiddingSession session = findSessionById(bidOffer.getSessionId());
+        validationService.validateSessionIsActive(session, "act on bid");
 
         BidAction action = BidAction.valueOf(request.getAction().toUpperCase());
         updateBidStatus(bidOffer, participantId, action, request);
+        bidOffer.setAmount(request.getCounterAmount());
+        bidOffer.setMessage(request.getMessage());
+        bidOffer.setUpdatedAt(dateTimeService.getCurrentDateTime());
         bidOfferRepository.save(bidOffer);
 
         boolean sessionCompleted = checkAndCompleteSession(bidOffer);
