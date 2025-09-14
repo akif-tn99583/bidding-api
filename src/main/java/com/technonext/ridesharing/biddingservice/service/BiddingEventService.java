@@ -10,6 +10,8 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -173,15 +175,78 @@ public class BiddingEventService {
         }
     }
 
+    // Add this method to BiddingEventService class
+
+    public void publishSessionCompletedEvents(String sessionId, String selectedDriverId,
+                                              BigDecimal finalAgreedFare, String selectionMethod,
+                                              LocalDateTime completedAt, String passengerId,
+                                              BiddingSessionDetailsResponse passengerDetails,
+                                              List<String> allDriverIds, String tripRequestId,
+                                              List<ActiveBidsResponse> allDriversActiveBids) {
+        try {
+            // 1. Trip Finder Event
+            SessionCompletedEvent tripFinderEvent = SessionCompletedEvent.builder()
+                    .sessionId(sessionId)
+                    .selectedDriverId(selectedDriverId)
+                    .finalAgreedFare(finalAgreedFare)
+                    .selectionMethod(selectionMethod)
+                    .completedAt(completedAt)
+                    .build();
+            tripFinderEventPublisher.publishSessionCompleted(tripFinderEvent);
+
+            // 2. Passenger WebSocket Event
+            SessionNotificationEvent passengerEvent = SessionNotificationEvent.builder()
+                    .sessionId(sessionId)
+                    .recipient(passengerId)
+                    .eventType("SESSION_COMPLETED")
+                    .payload(passengerDetails)
+                    .build();
+            webSocketEventPublisher.publishSessionNotification(passengerEvent);
+
+            // 3. Selected Driver WebSocket Event
+            ActiveBidsResponse selectedDriverActiveBids = allDriversActiveBids.stream()
+                    .filter(activeBids -> activeBids.getActiveSessions().stream()
+                            .anyMatch(session -> session.getSessionId().equals(sessionId)))
+                    .findFirst()
+                    .orElse(null);
+
+
+            BidNotificationEvent selectedDriverEvent = BidNotificationEvent.builder()
+                    .sessionId(sessionId)
+                    .recipient(selectedDriverId)
+                    .eventType("SESSION_WON")
+                    .payload(selectedDriverActiveBids)
+                    .build();
+            webSocketEventPublisher.publishBidNotification(selectedDriverEvent);
+
+
+            // 4. Other Drivers WebSocket Events (those who didn't get selected)
+
+            for (int i = 0; i < allDriverIds.size() && i < allDriversActiveBids.size(); i++) {
+                String driverId = allDriverIds.get(i);
+                if(!driverId.equals(selectedDriverId)){
+                    BidNotificationEvent otherDriverEvent = BidNotificationEvent.builder()
+                            .sessionId(sessionId)
+                            .recipient(allDriverIds.get(i))
+                            .eventType("SESSION_COMPLETED_OTHER_SELECTED")
+                            .payload(allDriversActiveBids.get(i))
+                            .build();
+                    webSocketEventPublisher.publishBidNotification(otherDriverEvent);
+                }
+            }
+
+            log.debug("Successfully published session completed events for: {}", sessionId);
+
+        } catch (Exception e) {
+            log.error("Failed to publish session completed events for: {}", sessionId, e);
+        }
+    }
+
     public void publishBidActionEventsForDriverInitiated(String sessionId, String bidId, String driverId,
                                                          BidResponse bidResponse, String passengerId,
                                                          BiddingSessionDetailsResponse passengerDetails) {
         try {
             // 1. Trip Finder Event
-//            BidActivityEvent tripFinderEvent = BidActivityEvent.builder()
-//                    .sessionId(sessionId)
-//                    .response(bidResponse)
-//                    .build();
             TripFinderNotifyEvent tripFinderNotifyEvent = TripFinderNotifyEvent.builder()
                     .participantId(driverId)
                     .participantType(ParticipantRole.DRIVER.name().toLowerCase())
@@ -212,10 +277,6 @@ public class BiddingEventService {
                                                             ActiveBidsResponse driverActiveBids, String tripRequestId) {
         try {
             // 1. Trip Finder Event
-//            BidActivityEvent tripFinderEvent = BidActivityEvent.builder()
-//                    .sessionId(sessionId)
-//                    .response(bidResponse)
-//                    .build();
             TripFinderNotifyEvent tripFinderNotifyEvent = TripFinderNotifyEvent.builder()
                     .participantId(passengerId)
                     .participantType(ParticipantRole.USER.name().toLowerCase())

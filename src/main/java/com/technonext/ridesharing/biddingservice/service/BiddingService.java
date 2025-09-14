@@ -224,9 +224,13 @@ public class BiddingService {
         BidOffer bidOffer = findBidById(bidId);
         ParticipantRole participantRole = validationService.validateParticipantAuthorization(bidOffer, participantId, "act on");
         BiddingSession session = findSessionById(bidOffer.getSessionId());
+        validationService.validateSessionIsActive(session, "act on bid");
 
         BidAction action = BidAction.valueOf(request.getAction().toUpperCase());
         updateBidStatus(bidOffer, participantId, action, request);
+        bidOffer.setAmount(request.getCounterAmount());
+        bidOffer.setMessage(request.getMessage());
+        bidOffer.setUpdatedAt(dateTimeService.getCurrentDateTime());
         bidOfferRepository.save(bidOffer);
 
         boolean sessionCompleted = checkAndCompleteSession(bidOffer);
@@ -254,6 +258,29 @@ public class BiddingService {
         } else {
             ActiveBidsResponse driverActiveBids = getActiveBids(driverId).getFirst();
             biddingEventService.publishBidActionEventsForPassengerInitiated(session.getSessionId(), bidId, participantId, bidResponse, driverId, driverActiveBids, tripRequestId);
+        }
+
+        // ======= PUBLISH SESSION COMPLETED EVENTS (if session is completed) =======
+        if (sessionCompleted) {
+            BiddingSessionDetailsResponse passengerDetails = getBiddingSessionDetails(session.getSessionId(), passengerId);
+            List<String> allDriverIds = session.getTripDetails().getDriverDetailsList().stream()
+                    .map(SessionParticipant::getParticipantId).toList();
+            List<ActiveBidsResponse> allDriversActiveBids = allDriverIds.stream()
+                    .map(dId -> getActiveBids(dId).getFirst())
+                    .toList();
+
+            biddingEventService.publishSessionCompletedEvents(
+                    session.getSessionId(),
+                    session.getSelectedDriverId(),
+                    session.getFinalAgreedFare(),
+                    session.getSelectionMethod().name(),
+                    session.getCompletedAt(),
+                    passengerId,
+                    passengerDetails,
+                    allDriverIds,
+                    tripRequestId,
+                    allDriversActiveBids
+            );
         }
 
         return bidResponse;
