@@ -8,7 +8,7 @@ import com.technonext.ridesharing.biddingservice.model.dto.request.BiddingSessio
 import com.technonext.ridesharing.biddingservice.exception.BiddingException;
 import com.technonext.ridesharing.biddingservice.constant.status_dictionary.BiddingSessionStatusDictionary;
 import com.technonext.ridesharing.biddingservice.constant.status_dictionary.BiddingStatusDictionary;
-import lombok.extern.slf4j.Slf4j;
+import lombok.extern.log4j.Log4j2;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
@@ -16,7 +16,7 @@ import java.math.BigDecimal;
 import java.util.List;
 
 @Service
-@Slf4j
+@Log4j2
 public class ValidationService {
 
     public void validateBiddingSessionRequest(BiddingSessionRequest request) throws BiddingException {

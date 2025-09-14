@@ -10,14 +10,14 @@ import com.technonext.ridesharing.biddingservice.model.kafka.command.CreateSessi
 import com.technonext.ridesharing.biddingservice.model.kafka.command.ExtendSessionCommand;
 import com.technonext.ridesharing.biddingservice.service.BiddingService;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
+import lombok.extern.log4j.Log4j2;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.messaging.handler.annotation.Payload;
 import org.springframework.stereotype.Service;
 
 @Service
 @RequiredArgsConstructor
-@Slf4j
+@Log4j2
 public class SessionConsumer {
 
     private final BiddingService biddingService;
