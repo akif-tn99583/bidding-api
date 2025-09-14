@@ -8,7 +8,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
-import org.slf4j.MDC;
+import org.apache.logging.log4j.ThreadContext;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 import org.springframework.web.util.ContentCachingRequestWrapper;
@@ -68,10 +68,10 @@ public class ApiTracingFilter extends OncePerRequestFilter {
         String spanId = generateShortId();
         String requestId = generateShortId();
 
-        // Set MDC for log correlation (works with any observability stack)
-        MDC.put(TRACE_ID, traceId);
-        MDC.put(SPAN_ID, spanId);
-        MDC.put(REQUEST_ID, requestId);
+        // Set ThreadContext for log correlation (works with any observability stack)
+        ThreadContext.put(TRACE_ID, traceId);
+        ThreadContext.put(SPAN_ID, spanId);
+        ThreadContext.put(REQUEST_ID, requestId);
 
         try {
             logApiStart(requestWrapper, traceId, spanId);
@@ -83,7 +83,7 @@ public class ApiTracingFilter extends OncePerRequestFilter {
             logApiEnd(requestWrapper, responseWrapper, traceId, spanId, duration);
 
         } finally {
-            MDC.clear();
+            ThreadContext.clearAll();
             responseWrapper.copyBodyToResponse();
         }
     }
@@ -97,7 +97,7 @@ public class ApiTracingFilter extends OncePerRequestFilter {
             params,
             traceId,
             spanId,
-            MDC.get(REQUEST_ID)
+                ThreadContext.get(REQUEST_ID)
         );
     }
 
@@ -131,7 +131,7 @@ public class ApiTracingFilter extends OncePerRequestFilter {
                 request.getRequestURI(),
                 traceId,
                 spanId,
-                MDC.get(REQUEST_ID),
+                    ThreadContext.get(REQUEST_ID),
                 duration,
                 requestBody.isEmpty() ? "[EMPTY]" : requestBody,
                 responseBody.isEmpty() ? "[EMPTY]" : responseBody
@@ -143,7 +143,7 @@ public class ApiTracingFilter extends OncePerRequestFilter {
                 request.getRequestURI(),
                 traceId,
                 spanId,
-                MDC.get(REQUEST_ID),
+                    ThreadContext.get(REQUEST_ID),
                 duration,
                 response.getStatus(),
                 requestBody.isEmpty() ? "[EMPTY]" : requestBody,

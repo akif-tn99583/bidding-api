@@ -3,7 +3,7 @@ package com.technonext.ridesharing.biddingservice.kafka.producer;
 import com.technonext.ridesharing.biddingservice.constant.KafkaTopics;
 import com.technonext.ridesharing.biddingservice.model.kafka.event.*;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
+import lombok.extern.log4j.Log4j2;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.kafka.support.SendResult;
 import org.springframework.stereotype.Service;
@@ -12,7 +12,7 @@ import java.util.concurrent.CompletableFuture;
 
 @Service
 @RequiredArgsConstructor
-@Slf4j
+@Log4j2
 public class TripFinderEventPublisher {
 
     private final KafkaTemplate<String, Object> kafkaTemplate;

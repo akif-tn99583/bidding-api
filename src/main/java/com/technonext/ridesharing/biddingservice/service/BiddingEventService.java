@@ -7,7 +7,8 @@ import com.technonext.ridesharing.biddingservice.model.enums.BidStatus;
 import com.technonext.ridesharing.biddingservice.model.enums.ParticipantRole;
 import com.technonext.ridesharing.biddingservice.model.kafka.event.*;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
+
+import lombok.extern.log4j.Log4j2;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -16,7 +17,7 @@ import java.util.List;
 
 @Service
 @RequiredArgsConstructor
-@Slf4j
+@Log4j2
 public class BiddingEventService {
 
     private final TripFinderEventPublisher tripFinderEventPublisher;
