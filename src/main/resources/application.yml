@@ -1,18 +1,66 @@
 spring:
   application:
     name: biddingservice
+  kafka:
+    bootstrap-servers: ${SPRING_KAFKA_HOST:localhost}:${SPRING_KAFKA_PORT:9092}
+    consumer:
+      group-id: ${SPRING_KAFKA_CONSUMER_GROUP_ID:bidding-service-group}
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      auto-offset-reset: earliest
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+    properties:
+      spring.json.trusted.packages: "*"
+
+  datasource:
+    url: jdbc:postgresql://${SPRING_POSTGRES_HOST:localhost}:${SPRING_POSTGRES_PORT:5432}/${SPRING_POSTGRES_DB:biddingservice}
+    username: ${SPRING_POSTGRES_USER:postgres}
+    password: ${SPRING_POSTGRES_PASSWORD:sql}
+    hikari:
+      minimum-idle: 10
+      maximum-pool-size: 30
+      idle-timeout: 30000
+      pool-name: HikariPool-biddingservice
+
+  jpa:
+    hibernate:
+      ddl-auto: create
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: false
+    show-sql: false
+  data:
+    redis:
+      host: ${SPRING_REDIS_HOST:localhost}
+      port: ${SPRING_REDIS_PORT:6379}
+      password: ${SPRING_REDIS_PASSWORD:}
+      connect-timeout: 2s
+
+  jackson:
+    property-naming-strategy: SNAKE_CASE
+    mapper:
+      ACCEPT_CASE_INSENSITIVE_ENUMS: true
+
+jwt:
+  secret-key: jxgEQeXHuPq8VdbyYFNkANyIax3SK0QXsjxwxJEjRbgxwuJP6vYfPLZrwtx+975qUAGQGeAlI0qyD+41Te8cLA== #32 char length required
+  access-token-expiration: 604800000      # 7 days
+  refresh-token-expiration: 2592000000    # 30 days
+
+tsid:
+  node-id: 456
+
+feign:
+  client:
+    trip-finder: localhost:8083
 
 server:
   port: ${SPRING_SERVER_PORT:8088}
   servlet:
     context-path: /
     application-display-name: ${spring.application.name}
-  tomcat:
-    max-threads: 200
-    min-spare-threads: 10
-    max-connections: 10000
-    connection-timeout: 2000
-  address: 0.0.0.0
 
 management:
   endpoints:
@@ -32,8 +80,17 @@ management:
     metrics:
       export:
         enabled: true
+grpc:
+  server:
+    port: ${SPRING_GRPC_SERVER_PORT:9098}
+    security:
+      enabled: false  # Disable SSL for development
+springdoc:
+  api-docs:
+    enabled: true
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    enabled: true
 
-info:
-  app:
-    name: ${spring.application.name}
-    environment: ${spring.profiles.active:default}
+
