@@ -1,0 +1,16 @@
+package com.technonext.ridesharing.biddingservice.repository;
+
+import com.technonext.ridesharing.biddingservice.model.entity.BiddingSession;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import org.springframework.stereotype.Repository;
+
+import java.util.List;
+
+@Repository
+public interface BiddingSessionRepository extends JpaRepository<BiddingSession, String> {
+//    @Query("SELECT bs FROM BiddingSession bs JOIN bs.tripDetails.driverDetailsList drivers WHERE drivers.participantId = :driverId AND drivers.role = 'DRIVER' AND bs.status = 'ACTIVE'")
+    @Query("SELECT bs FROM BiddingSession bs JOIN bs.tripDetails.driverDetailsList drivers WHERE drivers.participantId = :driverId AND drivers.role = 'DRIVER' AND (bs.selectedDriverId = :driverId OR bs.status = 'ACTIVE')")
+    List<BiddingSession> findActiveSessionsByDriverId(@Param("driverId") String driverId);
+}

@@ -1,24 +1,26 @@
 plugins {
 	id 'java'
-	id 'org.springframework.boot' version '3.5.0'
+	id 'org.springframework.boot' version '3.4.2'
 	id 'io.spring.dependency-management' version '1.1.7'
-    id "org.sonarqube" version "6.2.0.5505"
+	id 'com.google.protobuf' version '0.9.4'
+	id 'jacoco'
+	id 'com.google.cloud.tools.jib' version '3.4.4'
+	id 'org.flywaydb.flyway' version '11.3.3'
+	id "org.sonarqube" version "6.2.0.5505"
 }
 
 sonar {
-  properties {
-    property "sonar.projectKey", "ride-share-bidding-api"
-    property "sonar.projectName", "ride-share-bidding-api"
-    property "sonar.qualitygate.wait", true
-    property "sonar.token", System.getenv("SONAR_TOKEN")
-    property "sonar.host.url", System.getenv("SONAR_HOST_URL")
-    property "sonar.java.binaries", "build/classes/java/main"
-  }
+	properties {
+		property "sonar.projectKey", "ride-share-bidding-api"
+		property "sonar.projectName", "ride-share-bidding-api"
+		property "sonar.qualitygate.wait", true
+		property "sonar.token", System.getenv("SONAR_TOKEN")
+		property "sonar.host.url", System.getenv("SONAR_HOST_URL")
+		property "sonar.java.binaries", "build/classes/java/main"
+	}
 }
 
-
 group = 'com.technonext.ridesharing'
-description= 'Bidding Service'
 version = '0.0.1-SNAPSHOT'
 
 java {
@@ -27,13 +29,14 @@ java {
 	}
 }
 
-springBoot {
-	buildInfo {
-		properties {
-			additional = [
-					'description': project.description ?: 'Spring Boot Application'
-			]
-		}
+configurations {
+	compileOnly {
+		extendsFrom annotationProcessor
+	}
+
+	all {
+		exclude group: 'org.springframework.boot', module: 'spring-boot-starter-logging'
+		exclude group: 'org.apache.logging.log4j', module: 'log4j-to-slf4j'
 	}
 }
 
@@ -41,13 +44,207 @@ repositories {
 	mavenCentral()
 }
 
-dependencies {
-	implementation 'org.springframework.boot:spring-boot-starter-web'
-	implementation 'org.springframework.boot:spring-boot-starter-actuator'
-	testImplementation 'org.springframework.boot:spring-boot-starter-test'
-	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+ext {
+	set('springCloudVersion', "2024.0.0")
+	set('testcontainersVersion', "1.20.4")
+	set('grpcVersion', "1.70.0")
+	set('protobufVersion', "4.29.3")
+	set('querydslVersion', "5.1.0")
 }
 
-tasks.named('test') {
+dependencyManagement {
+	imports {
+		mavenBom "org.springframework.cloud:spring-cloud-dependencies:${springCloudVersion}"
+		mavenBom "org.testcontainers:testcontainers-bom:${testcontainersVersion}"
+	}
+}
+
+dependencies {
+	// Spring Boot starters
+	implementation 'org.springframework.boot:spring-boot-starter-web'
+	implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+	implementation 'org.springframework.boot:spring-boot-starter-validation'
+	implementation 'com.fasterxml.jackson.core:jackson-databind'
+	implementation 'com.fasterxml.jackson.datatype:jackson-datatype-jsr310'
+
+	// Log4j2 Support
+	implementation 'org.springframework.boot:spring-boot-starter-log4j2'
+	implementation 'org.apache.logging.log4j:log4j-layout-template-json:2.22.1'
+
+	// WebSocket Support (for future integration)
+	implementation 'org.springframework:spring-websocket'
+	implementation 'org.springframework:spring-messaging'
+
+	// Observability
+	implementation 'io.micrometer:micrometer-tracing-bridge-otel'
+	implementation 'io.opentelemetry:opentelemetry-exporter-otlp'
+	implementation 'io.micrometer:micrometer-registry-prometheus'
+	implementation 'io.micrometer:micrometer-tracing'
+
+	// Database
+	runtimeOnly 'org.postgresql:postgresql'
+	//implementation 'org.springframework.boot:spring-boot-starter-data-cassandra'
+
+    // OpenFeign
+    implementation 'org.springframework.cloud:spring-cloud-starter-openfeign'
+    
+	// Flyway
+	implementation 'org.flywaydb:flyway-core'
+	implementation 'org.flywaydb:flyway-database-postgresql'
+
+	// Redis
+	implementation 'org.springframework.boot:spring-boot-starter-data-redis'
+
+	// Kafka
+	implementation "org.springframework.kafka:spring-kafka"
+
+	// Actuator
+	implementation 'org.springframework.boot:spring-boot-starter-actuator'
+
+	// Spring Security
+	implementation 'org.springframework.boot:spring-boot-starter-security'
+	implementation 'org.springframework.boot:spring-boot-starter-oauth2-resource-server'
+	implementation 'org.springframework.security:spring-security-oauth2-jose'
+	implementation 'org.springframework.boot:spring-boot-starter-oauth2-client'
+
+	// jwt
+	implementation 'io.jsonwebtoken:jjwt-api:0.12.6'
+	runtimeOnly 'io.jsonwebtoken:jjwt-impl:0.12.6'
+	runtimeOnly 'io.jsonwebtoken:jjwt-jackson:0.12.6'
+
+	// base 32
+	implementation 'commons-codec:commons-codec:1.15'
+
+	// Swagger / OpenAPI
+	implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.8.4'
+
+	// gRPC
+	implementation "io.grpc:grpc-stub:${grpcVersion}"
+	implementation "io.grpc:grpc-protobuf:${grpcVersion}"
+	implementation "io.grpc:grpc-netty-shaded:${grpcVersion}"
+	implementation "io.grpc:grpc-services:${grpcVersion}"
+	implementation 'net.devh:grpc-server-spring-boot-starter:3.1.0.RELEASE'
+	implementation 'net.devh:grpc-client-spring-boot-starter:3.1.0.RELEASE'
+
+	// Census
+	implementation "io.grpc:grpc-census:${grpcVersion}"
+	implementation "io.opencensus:opencensus-api:0.31.1"
+	implementation "io.opencensus:opencensus-impl:0.31.1"
+
+	// Protobuf
+	implementation "com.google.protobuf:protobuf-java:${protobufVersion}"
+	implementation "com.google.protobuf:protobuf-java-util:${protobufVersion}"
+
+	// Lombok
+	compileOnly 'org.projectlombok:lombok'
+	annotationProcessor 'org.projectlombok:lombok'
+
+	// QueryDSL
+	implementation "com.querydsl:querydsl-jpa:${querydslVersion}:jakarta"
+	implementation "com.querydsl:querydsl-core:${querydslVersion}"
+	annotationProcessor "com.querydsl:querydsl-apt:${querydslVersion}:jakarta"
+	annotationProcessor "jakarta.annotation:jakarta.annotation-api"
+	annotationProcessor "jakarta.persistence:jakarta.persistence-api"
+
+	// Test dependencies
+	testImplementation 'org.springframework.boot:spring-boot-starter-test'
+	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+	testImplementation 'org.testcontainers:junit-jupiter'
+	testImplementation 'org.testcontainers:postgresql'
+	testImplementation 'org.mockito:mockito-core:5.15.2'
+	testImplementation 'org.mockito:mockito-junit-jupiter:5.15.2'
+	testImplementation 'org.assertj:assertj-core:3.27.3'
+}
+
+// Protobuf config
+protobuf {
+	protoc {
+		artifact = "com.google.protobuf:protoc:${protobufVersion}"
+	}
+	plugins {
+		grpc {
+			artifact = "io.grpc:protoc-gen-grpc-java:${grpcVersion}"
+		}
+	}
+	generateProtoTasks {
+		all()*.plugins {
+			grpc {}
+		}
+	}
+}
+
+// Jacoco
+jacoco {
+	toolVersion = "0.8.11"
+}
+
+jacocoTestReport {
+	reports {
+		xml.required = true
+		html.required = true
+	}
+
+	afterEvaluate {
+		classDirectories.setFrom(files(classDirectories.files.collect {
+			fileTree(dir: it, exclude: [
+					"**/generated/**",
+					"**/proto/**",
+					"**/config/**",
+					"**/entity/**",
+					"**/dto/**",
+					"**/Q*.java"
+			])
+		}))
+	}
+}
+
+jacocoTestCoverageVerification {
+	violationRules {
+		rule {
+			limit {
+				minimum = 0.80
+			}
+		}
+	}
+}
+
+test {
 	useJUnitPlatform()
+	finalizedBy jacocoTestReport
+}
+
+// Flyway
+flyway {
+	configFiles = ['src/main/resources/application.yml']
+	locations = ['classpath:db/migration']
+	outOfOrder = true
+	baselineOnMigrate = true
+}
+
+// Source sets
+sourceSets {
+	main {
+		java {
+			srcDirs += [
+					'build/generated/source/proto/main/grpc',
+					'build/generated/source/proto/main/java',
+					'build/generated/sources/annotationProcessor/java/main'
+			]
+		}
+	}
+}
+
+// Clean generated sources
+clean {
+	delete 'build/generated/source/proto'
+	delete 'build/generated/sources/annotationProcessor'
+}
+
+tasks.withType(JavaCompile).configureEach {
+	options.compilerArgs = [
+			'-Amapstruct.defaultComponentModel=spring',
+			'-Amapstruct.unmappedTargetPolicy=IGNORE'
+	]
+	dependsOn 'generateProto'
+	options.compilerArgs << "-parameters"
 }

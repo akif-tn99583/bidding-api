@@ -1,37 +1,88 @@
+# Build artifacts and dependencies
 HELP.md
 .gradle
 build/
+target/
+out/
+bin/
 !gradle/wrapper/gradle-wrapper.jar
 !**/src/main/**/build/
 !**/src/test/**/build/
+!**/src/main/**/bin/
+!**/src/test/**/bin/
+!**/src/main/**/out/
+!**/src/test/**/out/
 
-### STS ###
+### IDE Files ###
+
+# IntelliJ IDEA
+.idea/
+*.iws
+*.iml
+*.ipr
+
+# Eclipse/STS
 .apt_generated
 .classpath
 .factorypath
 .project
-.settings
+.settings/
 .springBeans
 .sts4-cache
-bin/
-!**/src/main/**/bin/
-!**/src/test/**/bin/
 
-### IntelliJ IDEA ###
-.idea
-*.iws
-*.iml
-*.ipr
-out/
-!**/src/main/**/out/
-!**/src/test/**/out/
-
-### NetBeans ###
+# NetBeans
 /nbproject/private/
 /nbbuild/
 /dist/
 /nbdist/
 /.nb-gradle/
 
-### VS Code ###
+# VS Code
 .vscode/
+
+### Log Files ###
+
+# General log files and directories
+logs/
+log/
+*.log
+*.log.*
+*.gz
+*.tmp
+*.temp
+.logs/
+console.log
+
+# Log4j2 specific
+*.log4j2
+application.log
+error.log
+debug.log
+
+# Application specific logs
+ride-share-user-service*.log
+ride-share-user-service*.json
+userservice*.log
+userservice*.json
+
+# Archive and backup directories
+archive/
+backup/
+
+### OS Generated Files ###
+
+# macOS
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+
+# Windows
+ehthumbs.db
+Thumbs.db
+
+### CI/CD ###
+
+# GitLab CI (if you want to exclude it)
+ .gitlab-ci.yml
