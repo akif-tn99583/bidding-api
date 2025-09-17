@@ -290,6 +290,7 @@ public class BiddingService {
                     tripRequestId,
                     allDriversActiveBids
             );
+            endSession(session.getSessionId());
         }
 
         return bidResponse;
