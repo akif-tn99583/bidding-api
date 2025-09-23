@@ -6,6 +6,7 @@ public class KafkaTopics {
     public static final String SESSION_CREATE = "ridesharing.bidding.session.create";
     public static final String SESSION_CANCEL = "ridesharing.bidding.session.cancel";
     public static final String SESSION_EXTEND = "ridesharing.bidding.session.extend";
+    public static final String SESSION_END = "ridesharing.bidding.session.end";
     public static final String SESSION_ADD_DRIVERS = "ridesharing.bidding.session.add-drivers";
 
     // Bidding Service -> Trip Finder (Events)

@@ -11,6 +11,6 @@ import java.util.List;
 @Repository
 public interface BiddingSessionRepository extends JpaRepository<BiddingSession, String> {
 //    @Query("SELECT bs FROM BiddingSession bs JOIN bs.tripDetails.driverDetailsList drivers WHERE drivers.participantId = :driverId AND drivers.role = 'DRIVER' AND bs.status = 'ACTIVE'")
-    @Query("SELECT bs FROM BiddingSession bs JOIN bs.tripDetails.driverDetailsList drivers WHERE drivers.participantId = :driverId AND drivers.role = 'DRIVER' AND (bs.selectedDriverId = :driverId OR bs.status = 'ACTIVE')")
+    @Query("SELECT bs FROM BiddingSession bs JOIN bs.tripDetails.driverDetailsList drivers WHERE drivers.participantId = :driverId AND drivers.role = 'DRIVER' AND bs.status <> 'ENDED'")
     List<BiddingSession> findActiveSessionsByDriverId(@Param("driverId") String driverId);
 }

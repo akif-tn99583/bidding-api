@@ -175,4 +175,28 @@ public class BiddingSessionController {
             throw new BadRequestAlertException(e.getMessage(), ENTITY_NAME, e.getErrorCode());
         }
     }
+
+    @Operation(
+            summary = "End session by session Id",
+            description = "End the bidding session by session Id"
+    )
+    @PostMapping(ApiRoutes.BiddingSessionController.END_SESSION)
+    public  ResponseEntity<ApiResponse<Void>> endSessionEndpoint(@PathVariable("session_id") String sessionId) {
+        try {
+            biddingSessionService.endSession(sessionId);
+            return ResponseEntity.ok(
+                    ApiResponse.<Void>builder()
+                            .status(BiddingSessionStatusDictionary.SESSION_ENDED_SUCCESS.getStatusCode())
+                            .message(BiddingSessionStatusDictionary.SESSION_ENDED_SUCCESS.getMessage())
+                            .meta(MetaData.builder()
+                                    .timestamp(DateTimeUtils.getIsoTimestamp())
+                                    .build())
+                            .build()
+            );
+        } catch (BiddingException e) {
+            throw new BadRequestAlertException(e.getMessage(), ENTITY_NAME, e.getErrorCode());
+        }
+    }
+
+
 }

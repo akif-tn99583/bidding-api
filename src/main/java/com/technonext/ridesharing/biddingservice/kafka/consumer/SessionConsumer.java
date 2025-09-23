@@ -4,10 +4,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.technonext.ridesharing.biddingservice.constant.KafkaTopics;
 import com.technonext.ridesharing.biddingservice.exception.BiddingException;
-import com.technonext.ridesharing.biddingservice.model.kafka.command.AddDriversCommand;
-import com.technonext.ridesharing.biddingservice.model.kafka.command.CancelSessionCommand;
-import com.technonext.ridesharing.biddingservice.model.kafka.command.CreateSessionCommand;
-import com.technonext.ridesharing.biddingservice.model.kafka.command.ExtendSessionCommand;
+import com.technonext.ridesharing.biddingservice.model.kafka.command.*;
 import com.technonext.ridesharing.biddingservice.service.BiddingService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
@@ -84,4 +81,19 @@ public class SessionConsumer {
             // TODO: Publish error event to Trip Finder
         }
     }
+
+    @KafkaListener(topics = KafkaTopics.SESSION_END)
+    public void handleSessionEnd(@Payload String commandJson) throws JsonProcessingException {
+        EndSessionCommand command = objectMapper.readValue(commandJson, EndSessionCommand.class);
+        log.info("Received SESSION_END command for session: {}", command.getSessionId());
+
+        try {
+            biddingService.endSession(command.getSessionId());
+            log.info("Successfully ended session: {}", command.getSessionId());
+        } catch (BiddingException e) {
+            log.error("Failed to end session: {}", command.getSessionId(), e);
+            // TODO: Publish error event to Trip Finder
+        }
+    }
+
 }
