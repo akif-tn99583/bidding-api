@@ -32,6 +32,7 @@ public final class SecurityConstants {
             API_VERSION_V1 + ApiRoutes.BiddingSessionController.CANCEL_SESSION,
             API_VERSION_V1 + ApiRoutes.BiddingSessionController.EXTEND_SESSION,
             API_VERSION_V1 + ApiRoutes.BiddingSessionController.ADD_DRIVERS,
+            API_VERSION_V1 + ApiRoutes.BiddingSessionController.END_SESSION
     };
 
     private static final String[] ACTUATOR_URLS = {

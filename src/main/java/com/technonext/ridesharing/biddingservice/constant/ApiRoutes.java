@@ -41,6 +41,11 @@ public class ApiRoutes {
          * Add drivers of a bidding session by session ID.
          */
         public static final String ADD_DRIVERS = "/bidding/sessions/{session_id}/add-drivers";
+
+        /**
+         * End session by session ID.
+         */
+        public static final String END_SESSION = "/bidding/sessions/{session_id}/end-session";
     }
 
     /** Routes for managing bids. */

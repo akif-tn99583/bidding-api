@@ -203,6 +203,15 @@ public class BiddingService {
         log.info("Successfully added {} new drivers to session {}", newDrivers.size(), sessionId);
     }
 
+    @Transactional
+    public void endSession(String sessionId) throws BiddingException {
+        log.info("Ending session: {}", sessionId);
+        BiddingSession session = findSessionById(sessionId);
+        session.setStatus(SessionStatus.ENDED);
+        session.setCompletedAt(dateTimeService.getCurrentDateTime());
+        biddingSessionRepository.save(session);
+    }
+
     // ========================= BIDDING BID METHODS =========================
 
     public List<ActiveBidsResponse> getActiveBids(String participantId) {
@@ -281,6 +290,7 @@ public class BiddingService {
                     tripRequestId,
                     allDriversActiveBids
             );
+            endSession(session.getSessionId());
         }
 
         return bidResponse;

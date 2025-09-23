@@ -4,5 +4,6 @@ public enum SessionStatus {
     ACTIVE,
     COMPLETED,
     EXPIRED,
-    CANCELLED
+    CANCELLED,
+    ENDED
 }
