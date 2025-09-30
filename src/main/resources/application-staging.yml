@@ -2,3 +2,15 @@ spring:
   config:
     activate:
       on-profile: staging
+  data:
+    redis:
+      password: ${SPRING_REDIS_PASSWORD:nhR2yAY04Zofd45}      # optional if your cluster uses auth
+      connect-timeout: 2s
+      cluster:
+        nodes:
+          - ${SPRING_REDIS_NODE_A:192.168.61.164:6380}
+          - ${SPRING_REDIS_NODE_B:192.168.61.165:6380}
+          - ${SPRING_REDIS_NODE_C:192.168.61.166:6380}
+        max-redirects: 3
+
+
