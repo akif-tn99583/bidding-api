@@ -1,7 +1,7 @@
-package com.technonext.ridesharing.biddingservice.service.mapper;
+package com.technonext.ridesharing.biddingservice.model.mapper;
 
 import com.technonext.ridesharing.biddingservice.model.entity.SessionParticipant;
-import com.technonext.ridesharing.biddingservice.model.enums.ParticipantRole;
+import com.technonext.ridesharing.biddingservice.enums.ParticipantRole;
 import com.technonext.ridesharing.biddingservice.model.dto.request.BiddingSessionRequest;
 import org.springframework.stereotype.Component;
 

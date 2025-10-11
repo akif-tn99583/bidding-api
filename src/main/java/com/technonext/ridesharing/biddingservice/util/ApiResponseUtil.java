@@ -1,36 +1,36 @@
-package com.technonext.ridesharing.biddingservice.util;
-
-
-
-import com.technonext.ridesharing.biddingservice.model.common.ApiResponse;
-import com.technonext.ridesharing.biddingservice.model.common.MetaData;
-import com.technonext.ridesharing.biddingservice.model.enums.InternalResponseStatus;
-
-import java.time.Instant;
-
-public class ApiResponseUtil {
-
-    public static <T> ApiResponse<T> success(String message, T data) {
-        return ApiResponse.<T>builder()
-                .status(InternalResponseStatus.SUCCESS.name())
-                .message(message)
-                .data(data)
-                .meta(buildMeta())
-                .build();
-    }
-
-    public static <T> ApiResponse<T> failure(String message, T data) {
-        return ApiResponse.<T>builder()
-                .status(InternalResponseStatus.FAILED.name())
-                .message(message)
-                .data(data)
-                .meta(buildMeta())
-                .build();
-    }
-
-    private static MetaData buildMeta() {
-        return MetaData.builder()
-                .timestamp(Instant.now().toString())
-                .build();
-    }
-}
+//package com.technonext.ridesharing.biddingservice.util;
+//
+//
+//
+//import com.technonext.ridesharing.biddingservice.model.common.ApiResponse;
+//import com.technonext.ridesharing.biddingservice.model.common.MetaData;
+//import com.technonext.ridesharing.biddingservice.enums.InternalResponseStatus;
+//
+//import java.time.Instant;
+//
+//public class ApiResponseUtil {
+//
+//    public static <T> ApiResponse<T> success(String message, T data) {
+//        return ApiResponse.<T>builder()
+//                .status(InternalResponseStatus.SUCCESS.name())
+//                .message(message)
+//                .data(data)
+//                .meta(buildMeta())
+//                .build();
+//    }
+//
+//    public static <T> ApiResponse<T> failure(String message, T data) {
+//        return ApiResponse.<T>builder()
+//                .status(InternalResponseStatus.FAILED.name())
+//                .message(message)
+//                .data(data)
+//                .meta(buildMeta())
+//                .build();
+//    }
+//
+//    private static MetaData buildMeta() {
+//        return MetaData.builder()
+//                .timestamp(Instant.now().toString())
+//                .build();
+//    }
+//}

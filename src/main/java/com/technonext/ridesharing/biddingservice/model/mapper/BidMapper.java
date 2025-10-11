@@ -1,8 +1,8 @@
-package com.technonext.ridesharing.biddingservice.service.mapper;
+package com.technonext.ridesharing.biddingservice.model.mapper;
 
 import com.technonext.ridesharing.biddingservice.model.entity.BidOffer;
 import com.technonext.ridesharing.biddingservice.model.entity.BiddingSession;
-import com.technonext.ridesharing.biddingservice.model.enums.BidStatus;
+import com.technonext.ridesharing.biddingservice.enums.BidStatus;
 import com.technonext.ridesharing.biddingservice.model.dto.request.BiddingSessionRequest;
 import com.technonext.ridesharing.biddingservice.model.dto.response.BidResponse;
 import com.technonext.ridesharing.biddingservice.model.dto.response.ActiveBidsResponse;
@@ -51,7 +51,6 @@ public class BidMapper {
                 .amount(bidOffer.getAmount())
                 .message(bidOffer.getMessage())
                 .status(isUser ? bidOffer.getUserStatus().name() : bidOffer.getDriverStatus().name())
-                .createdAt(convertToInstant(bidOffer.getCreatedAt()))
                 .autoAcceptTriggered(autoAcceptTriggered)
                 .autoAcceptMessage(sessionCompleted ? "Session completed - both parties accepted" : null)
                 .build();
@@ -93,7 +92,6 @@ public class BidMapper {
                 .amount(bid.getAmount())
                 .message(bid.getMessage())
                 .status(bid.getUserStatus().name())
-                .createdAt(convertToInstant(bid.getCreatedAt()))
                 .build();
     }
 

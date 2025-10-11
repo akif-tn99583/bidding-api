@@ -10,6 +10,7 @@ import com.technonext.ridesharing.biddingservice.model.dto.request.BidActionRequ
 import com.technonext.ridesharing.biddingservice.model.dto.response.ActiveBidsResponse;
 import com.technonext.ridesharing.biddingservice.model.dto.response.BidResponse;
 import com.technonext.ridesharing.biddingservice.service.BiddingService;
+import com.technonext.ridesharing.biddingservice.service.impl.BiddingServiceImpl;
 import com.technonext.ridesharing.biddingservice.util.DateTimeUtils;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;

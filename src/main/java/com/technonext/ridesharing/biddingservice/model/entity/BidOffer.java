@@ -1,6 +1,7 @@
 package com.technonext.ridesharing.biddingservice.model.entity;
 
-import com.technonext.ridesharing.biddingservice.model.enums.BidStatus;
+import com.technonext.ridesharing.biddingservice.enums.BidStatus;
+import com.technonext.ridesharing.biddingservice.model.entity.base.AuditableEntity;
 import jakarta.persistence.*;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
@@ -13,12 +14,12 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "bid_offers", schema = "bidding")
+@Table(name = "bid_offers")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class BidOffer {
+public class BidOffer extends AuditableEntity {
     @Id
     private String bidId;
 
@@ -44,10 +45,4 @@ public class BidOffer {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private BidStatus driverStatus;   // Driver's view of bid
-
-    @CreationTimestamp
-    private LocalDateTime createdAt;
-
-    @UpdateTimestamp
-    private LocalDateTime updatedAt;
 }

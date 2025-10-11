@@ -1,6 +1,7 @@
 package com.technonext.ridesharing.biddingservice.model.entity;
 
-import com.technonext.ridesharing.biddingservice.model.enums.ParticipantRole;
+import com.technonext.ridesharing.biddingservice.enums.ParticipantRole;
+import com.technonext.ridesharing.biddingservice.model.entity.base.AuditableEntity;
 import jakarta.persistence.*;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -10,12 +11,12 @@ import lombok.Builder;
 import java.math.BigDecimal;
 
 @Entity
-@Table(name = "session_participants", schema = "bidding")
+@Table(name = "session_participants")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class SessionParticipant {
+public class SessionParticipant extends AuditableEntity {
     @Id
     private String id;
 

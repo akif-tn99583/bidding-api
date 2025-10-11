@@ -5,7 +5,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.technonext.ridesharing.biddingservice.constant.KafkaTopics;
 import com.technonext.ridesharing.biddingservice.exception.BiddingException;
 import com.technonext.ridesharing.biddingservice.model.kafka.command.*;
-import com.technonext.ridesharing.biddingservice.service.BiddingService;
+import com.technonext.ridesharing.biddingservice.service.BiddingSessionService;
+import com.technonext.ridesharing.biddingservice.service.impl.BiddingServiceImpl;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.kafka.annotation.KafkaListener;
@@ -17,7 +18,7 @@ import org.springframework.stereotype.Service;
 @Log4j2
 public class SessionConsumer {
 
-    private final BiddingService biddingService;
+    private final BiddingSessionService biddingSessionService;
     private final ObjectMapper objectMapper;
 
     @KafkaListener(topics = KafkaTopics.SESSION_CREATE)
@@ -27,7 +28,7 @@ public class SessionConsumer {
                 command.getRequest().getTripDetails().getTripId());
 
         try {
-            biddingService.createBiddingSession(command.getRequest());
+            biddingSessionService.createBiddingSession(command.getRequest());
             log.info("Successfully created session for trip: {}",
                     command.getRequest().getTripDetails().getTripId());
         } catch (BiddingException e) {
@@ -44,7 +45,7 @@ public class SessionConsumer {
                 command.getSessionId(), command.getRequest().getCancellationReason());
 
         try {
-            biddingService.cancelBiddingSession(command.getSessionId(), command.getRequest());
+            biddingSessionService.cancelBiddingSession(command.getSessionId(), command.getRequest());
             log.info("Successfully cancelled session: {}", command.getSessionId());
         } catch (BiddingException e) {
             log.error("Failed to cancel session: {}", command.getSessionId(), e);
@@ -59,7 +60,7 @@ public class SessionConsumer {
                 command.getSessionId(), command.getRequest().getAdditionalMinutes());
 
         try {
-            biddingService.extendBiddingSession(command.getSessionId(), command.getRequest());
+            biddingSessionService.extendBiddingSession(command.getSessionId(), command.getRequest());
             log.info("Successfully extended session: {}", command.getSessionId());
         } catch (BiddingException e) {
             log.error("Failed to extend session: {}", command.getSessionId(), e);
@@ -74,7 +75,7 @@ public class SessionConsumer {
                 command.getSessionId(), command.getDrivers().size());
 
         try {
-            biddingService.addDriversToSession(command.getSessionId(), command.getDrivers());
+            biddingSessionService.addDriversToSession(command.getSessionId(), command.getDrivers());
             log.info("Successfully added drivers to session: {}", command.getSessionId());
         } catch (BiddingException e) {
             log.error("Failed to add drivers to session: {}", command.getSessionId(), e);
@@ -88,7 +89,7 @@ public class SessionConsumer {
         log.info("Received SESSION_END command for session: {}", command.getSessionId());
 
         try {
-            biddingService.endSession(command.getSessionId());
+            biddingSessionService.endSession(command.getSessionId());
             log.info("Successfully ended session: {}", command.getSessionId());
         } catch (BiddingException e) {
             log.error("Failed to end session: {}", command.getSessionId(), e);

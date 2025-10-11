@@ -1,7 +1,8 @@
 package com.technonext.ridesharing.biddingservice.model.entity;
 
-import com.technonext.ridesharing.biddingservice.model.enums.SessionStatus;
-import com.technonext.ridesharing.biddingservice.model.enums.SelectionMethod;
+import com.technonext.ridesharing.biddingservice.enums.SessionStatus;
+import com.technonext.ridesharing.biddingservice.enums.SelectionMethod;
+import com.technonext.ridesharing.biddingservice.model.entity.base.AuditableEntity;
 import jakarta.persistence.*;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
@@ -15,12 +16,12 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 @Entity
-@Table(name = "bidding_sessions", schema = "bidding")
+@Table(name = "bidding_sessions")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class BiddingSession {
+public class BiddingSession extends AuditableEntity {
     @Id
     private String sessionId;
 
@@ -59,12 +60,6 @@ public class BiddingSession {
     @OneToMany(cascade = CascadeType.ALL)
     @JoinColumn(name = "bid_offers_id")
     private List<BidOffer> bids;
-
-    @CreationTimestamp
-    private LocalDateTime createdAt;
-
-    @UpdateTimestamp
-    private LocalDateTime updatedAt;
 
     @Column
     private LocalDateTime completedAt;

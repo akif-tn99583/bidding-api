@@ -3,8 +3,8 @@ package com.technonext.ridesharing.biddingservice.service;
 import com.technonext.ridesharing.biddingservice.kafka.producer.TripFinderEventPublisher;
 import com.technonext.ridesharing.biddingservice.kafka.producer.WebSocketEventPublisher;
 import com.technonext.ridesharing.biddingservice.model.dto.response.*;
-import com.technonext.ridesharing.biddingservice.model.enums.BidStatus;
-import com.technonext.ridesharing.biddingservice.model.enums.ParticipantRole;
+import com.technonext.ridesharing.biddingservice.enums.BidStatus;
+import com.technonext.ridesharing.biddingservice.enums.ParticipantRole;
 import com.technonext.ridesharing.biddingservice.model.kafka.event.*;
 import lombok.RequiredArgsConstructor;
 

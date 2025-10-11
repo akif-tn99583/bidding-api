@@ -1,4 +1,4 @@
-package com.technonext.ridesharing.biddingservice.service.mapper;
+package com.technonext.ridesharing.biddingservice.model.mapper;
 
 import com.technonext.ridesharing.biddingservice.model.entity.SessionLocation;
 import com.technonext.ridesharing.biddingservice.model.dto.request.BiddingSessionRequest;

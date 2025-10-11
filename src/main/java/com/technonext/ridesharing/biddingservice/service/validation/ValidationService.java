@@ -2,8 +2,8 @@ package com.technonext.ridesharing.biddingservice.service.validation;
 
 import com.technonext.ridesharing.biddingservice.model.entity.BiddingSession;
 import com.technonext.ridesharing.biddingservice.model.entity.BidOffer;
-import com.technonext.ridesharing.biddingservice.model.enums.ParticipantRole;
-import com.technonext.ridesharing.biddingservice.model.enums.SessionStatus;
+import com.technonext.ridesharing.biddingservice.enums.ParticipantRole;
+import com.technonext.ridesharing.biddingservice.enums.SessionStatus;
 import com.technonext.ridesharing.biddingservice.model.dto.request.BiddingSessionRequest;
 import com.technonext.ridesharing.biddingservice.exception.BiddingException;
 import com.technonext.ridesharing.biddingservice.constant.status_dictionary.BiddingSessionStatusDictionary;
