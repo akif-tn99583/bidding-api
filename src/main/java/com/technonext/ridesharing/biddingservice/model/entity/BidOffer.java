@@ -3,22 +3,17 @@ package com.technonext.ridesharing.biddingservice.model.entity;
 import com.technonext.ridesharing.biddingservice.enums.BidStatus;
 import com.technonext.ridesharing.biddingservice.model.entity.base.AuditableEntity;
 import jakarta.persistence.*;
-import org.hibernate.annotations.CreationTimestamp;
-import org.hibernate.annotations.UpdateTimestamp;
-import lombok.Data;
-import lombok.NoArgsConstructor;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-
+import lombok.*;
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "bid_offers")
-@Data
+@Getter
+@Setter
+@Builder
+@EqualsAndHashCode(callSuper = true)
 @NoArgsConstructor
 @AllArgsConstructor
-@Builder
 public class BidOffer extends AuditableEntity {
     @Id
     private String bidId;

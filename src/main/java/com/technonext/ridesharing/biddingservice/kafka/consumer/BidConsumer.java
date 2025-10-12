@@ -32,7 +32,7 @@ public class BidConsumer {
             log.info("Successfully processed bid action: {} for bid: {}",
                     command.getRequest().getAction(), command.getBidId());
         } catch (BiddingException e) {
-            log.error("Failed to process bid action: {} for bid: {}",
+            log.warn("Failed to process bid action: {} for bid: {}",
                     command.getRequest().getAction(), command.getBidId(), e);
             // TODO: Publish error event to WebSocket Service
         }

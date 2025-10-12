@@ -2,17 +2,16 @@ package com.technonext.ridesharing.biddingservice.model.entity;
 
 import com.technonext.ridesharing.biddingservice.model.entity.base.AuditableEntity;
 import jakarta.persistence.*;
-import lombok.Data;
-import lombok.NoArgsConstructor;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
+import lombok.*;
 
 @Entity
 @Table(name = "service_details")
-@Data
+@Getter
+@Setter
+@Builder
+@EqualsAndHashCode(callSuper = true)
 @NoArgsConstructor
 @AllArgsConstructor
-@Builder
 public class ServiceDetails extends AuditableEntity {
     @Id
     private String id;

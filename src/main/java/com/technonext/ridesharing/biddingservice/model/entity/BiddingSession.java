@@ -4,23 +4,19 @@ import com.technonext.ridesharing.biddingservice.enums.SessionStatus;
 import com.technonext.ridesharing.biddingservice.enums.SelectionMethod;
 import com.technonext.ridesharing.biddingservice.model.entity.base.AuditableEntity;
 import jakarta.persistence.*;
-import org.hibernate.annotations.CreationTimestamp;
-import org.hibernate.annotations.UpdateTimestamp;
-import lombok.Data;
-import lombok.NoArgsConstructor;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-
+import lombok.*;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
 @Entity
 @Table(name = "bidding_sessions")
-@Data
+@Getter
+@Setter
+@Builder
+@EqualsAndHashCode(callSuper = true)
 @NoArgsConstructor
 @AllArgsConstructor
-@Builder
 public class BiddingSession extends AuditableEntity {
     @Id
     private String sessionId;

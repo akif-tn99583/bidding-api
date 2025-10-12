@@ -41,7 +41,6 @@ public class BiddingSessionController {
             summary = "Create Bidding Session",
             description = "Create a new bidding session for drivers and users"
     )
-   // @Secured({AuthorityConstants.ROLE_USER})
     @PostMapping(ApiRoutes.BiddingSessionController.CREATE_SESSION)
     public ResponseEntity<ApiResponse<BiddingSessionResponse>> createBiddingSession(
             @Valid @RequestBody BiddingSessionRequest request
@@ -69,7 +68,6 @@ public class BiddingSessionController {
             summary = "Get Bidding Session Details",
             description = "Fetch session details (visibility based on participant role)"
     )
-    //@Secured({AuthorityConstants.ROLE_USER})
     @GetMapping(ApiRoutes.BiddingSessionController.GET_SESSION_DETAILS)
     public ResponseEntity<ApiResponse<BiddingSessionDetailsResponse>> getBiddingSessionDetails(
             @PathVariable("session_id") String sessionId,

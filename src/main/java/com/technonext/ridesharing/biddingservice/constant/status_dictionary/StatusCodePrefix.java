@@ -7,13 +7,11 @@ public final class StatusCodePrefix {
     private StatusCodePrefix() {}
 
     //Service Code
-    public static final String USER_SERVICE = "100";
+    public static final String BIDDING_SERVICE = "108";
 
     // Controller Codes
-    public static final String AUTH_CONTROLLER = "001";
-    public static final String ADDRESS_CONTROLLER = "002";
-    public static final String BANNER_CONTROLLER = "003";
-    public static final String USER_CONTROLLER = "004";
+    public static final String BIDDING_SESSION_CONTROLLER = "001";
+    public static final String BIDDING_CONTROLLER = "002";
 
     // Add more controller codes as needed
 }

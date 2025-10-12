@@ -32,7 +32,7 @@ public class SessionConsumer {
             log.info("Successfully created session for trip: {}",
                     command.getRequest().getTripDetails().getTripId());
         } catch (BiddingException e) {
-            log.error("Failed to create session for trip: {}",
+            log.warn("Failed to create session for trip: {}",
                     command.getRequest().getTripDetails().getTripId(), e);
             // TODO: Publish error event to Trip Finder
         }
@@ -48,7 +48,7 @@ public class SessionConsumer {
             biddingSessionService.cancelBiddingSession(command.getSessionId(), command.getRequest());
             log.info("Successfully cancelled session: {}", command.getSessionId());
         } catch (BiddingException e) {
-            log.error("Failed to cancel session: {}", command.getSessionId(), e);
+            log.warn("Failed to cancel session: {}", command.getSessionId(), e);
             // TODO: Publish error event to Trip Finder
         }
     }
@@ -63,7 +63,7 @@ public class SessionConsumer {
             biddingSessionService.extendBiddingSession(command.getSessionId(), command.getRequest());
             log.info("Successfully extended session: {}", command.getSessionId());
         } catch (BiddingException e) {
-            log.error("Failed to extend session: {}", command.getSessionId(), e);
+            log.warn("Failed to extend session: {}", command.getSessionId(), e);
             // TODO: Publish error event to Trip Finder
         }
     }
@@ -78,7 +78,7 @@ public class SessionConsumer {
             biddingSessionService.addDriversToSession(command.getSessionId(), command.getDrivers());
             log.info("Successfully added drivers to session: {}", command.getSessionId());
         } catch (BiddingException e) {
-            log.error("Failed to add drivers to session: {}", command.getSessionId(), e);
+            log.warn("Failed to add drivers to session: {}", command.getSessionId(), e);
             // TODO: Publish error event to Trip Finder
         }
     }
@@ -92,7 +92,7 @@ public class SessionConsumer {
             biddingSessionService.endSession(command.getSessionId());
             log.info("Successfully ended session: {}", command.getSessionId());
         } catch (BiddingException e) {
-            log.error("Failed to end session: {}", command.getSessionId(), e);
+            log.warn("Failed to end session: {}", command.getSessionId(), e);
             // TODO: Publish error event to Trip Finder
         }
     }

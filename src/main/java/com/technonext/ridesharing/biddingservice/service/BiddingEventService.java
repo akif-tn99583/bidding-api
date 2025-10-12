@@ -57,7 +57,7 @@ public class BiddingEventService {
             log.debug("Successfully published session created events for: {}", sessionId);
 
         } catch (Exception e) {
-            log.error("Failed to publish session created events for: {}", sessionId, e);
+            log.warn("Failed to publish session created events for: {}", sessionId, e);
         }
     }
 
@@ -95,7 +95,7 @@ public class BiddingEventService {
             log.debug("Successfully published session cancelled events for: {}", sessionId);
 
         } catch (Exception e) {
-            log.error("Failed to publish session cancelled events for: {}", sessionId, e);
+            log.warn("Failed to publish session cancelled events for: {}", sessionId, e);
         }
     }
 
@@ -133,7 +133,7 @@ public class BiddingEventService {
             log.debug("Successfully published session extended events for: {}", sessionId);
 
         } catch (Exception e) {
-            log.error("Failed to publish session extended events for: {}", sessionId, e);
+            log.warn("Failed to publish session extended events for: {}", sessionId, e);
         }
     }
 
@@ -172,7 +172,7 @@ public class BiddingEventService {
             log.debug("Successfully published drivers added events for: {}", sessionId);
 
         } catch (Exception e) {
-            log.error("Failed to publish drivers added events for: {}", sessionId, e);
+            log.warn("Failed to publish drivers added events for: {}", sessionId, e);
         }
     }
 
@@ -239,7 +239,7 @@ public class BiddingEventService {
             log.debug("Successfully published session completed events for: {}", sessionId);
 
         } catch (Exception e) {
-            log.error("Failed to publish session completed events for: {}", sessionId, e);
+            log.warn("Failed to publish session completed events for: {}", sessionId, e);
         }
     }
 
@@ -269,7 +269,7 @@ public class BiddingEventService {
             log.debug("Successfully published driver-initiated bid action events for bid: {}", bidId);
 
         } catch (Exception e) {
-            log.error("Failed to publish driver-initiated bid action events for bid: {}", bidId, e);
+            log.warn("Failed to publish driver-initiated bid action events for bid: {}", bidId, e);
         }
     }
 
@@ -299,7 +299,7 @@ public class BiddingEventService {
             log.debug("Successfully published passenger-initiated bid action events for bid: {}", bidId);
 
         } catch (Exception e) {
-            log.error("Failed to publish passenger-initiated bid action events for bid: {}", bidId, e);
+            log.warn("Failed to publish passenger-initiated bid action events for bid: {}", bidId, e);
         }
     }
 }
