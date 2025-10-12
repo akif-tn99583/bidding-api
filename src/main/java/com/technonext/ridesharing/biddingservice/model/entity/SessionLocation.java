@@ -13,6 +13,7 @@ import lombok.*;
 @NoArgsConstructor
 @AllArgsConstructor
 public class SessionLocation extends AuditableEntity {
+
     @Id
     private String id;
 
@@ -23,4 +24,9 @@ public class SessionLocation extends AuditableEntity {
     private String source;
     private String accuracy;
     private String placeId;
+
+    // Read-only reference to TripDetails
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "trip_details_id", insertable = false, updatable = false)
+    private TripDetails tripDetails;
 }

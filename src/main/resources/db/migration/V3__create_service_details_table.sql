@@ -1,4 +1,4 @@
--- V6__create_service_details_table.sql
+-- V3__create_service_details_table.sql
 
 CREATE TABLE service_details (
     id VARCHAR(50) PRIMARY KEY,

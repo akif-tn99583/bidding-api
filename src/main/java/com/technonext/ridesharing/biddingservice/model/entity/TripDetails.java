@@ -11,10 +11,11 @@ import java.util.List;
 @Getter
 @Setter
 @Builder
-@EqualsAndHashCode(callSuper = true)
 @NoArgsConstructor
 @AllArgsConstructor
+@EqualsAndHashCode(callSuper = true)
 public class TripDetails extends AuditableEntity {
+
     @Id
     private String id;
 
@@ -62,7 +63,7 @@ public class TripDetails extends AuditableEntity {
     private SessionLocation destination;
 
     @OneToMany(cascade = CascadeType.ALL)
-    @JoinColumn(name = "trip_details_id")
+    @JoinColumn(name = "trip_details_id") // foreign key in session_locations
     private List<SessionLocation> stoppages;
 
     @OneToOne(cascade = CascadeType.ALL)
@@ -70,6 +71,6 @@ public class TripDetails extends AuditableEntity {
     private SessionParticipant userDetails;
 
     @OneToMany(cascade = CascadeType.ALL)
-    @JoinColumn(name = "trip_details_id")
+    @JoinColumn(name = "trip_details_id") // foreign key in session_participants
     private List<SessionParticipant> driverDetailsList;
 }

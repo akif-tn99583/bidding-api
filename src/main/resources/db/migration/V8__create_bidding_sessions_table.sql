@@ -1,9 +1,9 @@
--- V2__create_bidding_sessions_table.sql
+-- V8__create_bidding_sessions_table.sql
 
 CREATE TABLE bidding_sessions (
     -- Primary and business identifiers
     session_id VARCHAR(255) PRIMARY KEY,
-    passenger_id VARCHAR(255) NOT NULL,
+    passenger_id VARCHAR(20) NOT NULL,
 
     -- Session state
     status VARCHAR(50) NOT NULL,
@@ -35,12 +35,12 @@ CREATE TABLE bidding_sessions (
     updated_at TIMESTAMPTZ DEFAULT now(),
 
     -- Constraints
-    CONSTRAINT fk_trip_details FOREIGN KEY (trip_details_id) REFERENCES bidding.trip_details(id)
+    CONSTRAINT fk_trip_details FOREIGN KEY (trip_details_id) REFERENCES trip_details(id)
 );
 
 -- Indexes
-CREATE INDEX idx_bidding_sessions_status ON bidding.bidding_sessions(status);
-CREATE INDEX idx_bidding_sessions_passenger_id ON bidding.bidding_sessions(passenger_id);
-CREATE INDEX idx_bidding_sessions_selected_driver_id ON bidding.bidding_sessions(selected_driver_id);
-CREATE INDEX idx_bidding_sessions_created_at ON bidding.bidding_sessions(created_at);
-CREATE INDEX idx_bidding_sessions_completed_at ON bidding.bidding_sessions(completed_at);
+CREATE INDEX idx_bidding_sessions_status ON bidding_sessions(status);
+CREATE INDEX idx_bidding_sessions_passenger_id ON bidding_sessions(passenger_id);
+CREATE INDEX idx_bidding_sessions_selected_driver_id ON bidding_sessions(selected_driver_id);
+CREATE INDEX idx_bidding_sessions_created_at ON bidding_sessions(created_at);
+CREATE INDEX idx_bidding_sessions_completed_at ON bidding_sessions(completed_at);

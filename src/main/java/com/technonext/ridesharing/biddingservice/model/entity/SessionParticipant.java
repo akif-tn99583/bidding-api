@@ -36,4 +36,9 @@ public class SessionParticipant extends AuditableEntity {
     private Boolean autoAccept;
     private BigDecimal preferredFare;
     private String preferredFareCurrency;
+
+    // Read-only reference to TripDetails
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "trip_details_id", insertable = false, updatable = false)
+    private TripDetails tripDetails;
 }

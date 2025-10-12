@@ -213,13 +213,15 @@ public class BiddingSessionServiceImpl implements BiddingSessionService {
         return tripDetailsRepository.save(tripDetails);
     }
 
-    private void createInitialBidOffers(String sessionId, BiddingSessionRequest request, String passengerId) {
-        List<BidOffer> bidOffers = bidMapper.buildInitialBidOffers(sessionId, request, passengerId);
+    private void createInitialBidOffers(String sessionId, BiddingSessionRequest request, String passengerId) throws BiddingException {
+        BiddingSession session = findSessionById(sessionId); // load entity
+        List<BidOffer> bidOffers = bidMapper.buildInitialBidOffers(session, request, passengerId);
         bidOfferRepository.saveAll(bidOffers);
     }
 
+
     private List<BiddingSessionDetailsResponse.BidDetails> getAllBidsForSession(String sessionId) {
-        List<BidOffer> allBids = bidOfferRepository.findBySessionId(sessionId);
+        List<BidOffer> allBids = bidOfferRepository.findByBiddingSession_SessionId(sessionId);
 
         return allBids.stream()
                 .map(bid -> {

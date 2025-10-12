@@ -1,4 +1,4 @@
--- V7__create_session_locations_table.sql
+-- V6__create_session_locations_table.sql
 
 CREATE TABLE session_locations (
     id VARCHAR(50) PRIMARY KEY,
@@ -10,6 +10,7 @@ CREATE TABLE session_locations (
     source VARCHAR(50),
     accuracy VARCHAR(50),
     place_id VARCHAR(100),
+    trip_details_id VARCHAR(50),
 
     -- Audit fields
     created_by VARCHAR(25),

@@ -18,8 +18,9 @@ public class BidOffer extends AuditableEntity {
     @Id
     private String bidId;
 
-    @Column(nullable = false)
-    private String sessionId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "session_id", nullable = false)
+    private BiddingSession biddingSession;
 
     @Column(nullable = false)
     private String userId;    // Always the passenger

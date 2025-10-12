@@ -53,8 +53,8 @@ public class BiddingSession extends AuditableEntity {
     @JoinColumn(name = "trip_details_id")
     private TripDetails tripDetails;
 
-    @OneToMany(cascade = CascadeType.ALL)
-    @JoinColumn(name = "bid_offers_id")
+    @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @JoinColumn(name = "session_id")
     private List<BidOffer> bids;
 
     @Column

@@ -66,7 +66,10 @@ public class BiddingServiceImpl implements BiddingService {
                 bidOffer, participantId, "act on"
         );
 
-        BiddingSession session = biddingSessionService.findSessionById(bidOffer.getSessionId());
+        BiddingSession session = biddingSessionService.findSessionById(
+                bidOffer.getBiddingSession().getSessionId()
+        );
+
         validationService.validateSessionIsActive(session, "act on bid");
 
         BidAction action = BidAction.valueOf(request.getAction().toUpperCase());
@@ -150,7 +153,10 @@ public class BiddingServiceImpl implements BiddingService {
 
     private boolean checkAndCompleteSession(BidOffer bidOffer) throws BiddingException {
         if (bidOffer.getUserStatus() == BidStatus.ACCEPT) {
-            BiddingSession session = biddingSessionService.findSessionById(bidOffer.getSessionId());
+            BiddingSession session = biddingSessionService.findSessionById(
+                    bidOffer.getBiddingSession().getSessionId()
+            );
+
             validationService.validateSessionIsActive(session, "complete");
 
             biddingSessionMapper.updateSessionForCompletion(

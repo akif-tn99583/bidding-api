@@ -1,4 +1,4 @@
--- V9__create_trip_details_table.sql
+-- V7__create_trip_details_table.sql
 
 CREATE TABLE trip_details (
     id VARCHAR(50) PRIMARY KEY,

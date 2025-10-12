@@ -11,10 +11,6 @@ import java.util.Optional;
 @Repository
 public interface BidOfferRepository extends JpaRepository<BidOffer, String> {
 
-    // Find all bids for a session
-    List<BidOffer> findBySessionId(String sessionId);
-
-    // Find bid by session and driver
-    Optional<BidOffer> findBySessionIdAndDriverId(String sessionId, String driverId);
-
+    Optional<BidOffer> findByBiddingSession_SessionIdAndDriverId(String sessionId, String driverId);
+    List<BidOffer> findByBiddingSession_SessionId(String sessionId);
 }
