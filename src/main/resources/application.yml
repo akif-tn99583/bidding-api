@@ -45,9 +45,9 @@ spring:
       ACCEPT_CASE_INSENSITIVE_ENUMS: true
 
 jwt:
-  secret-key: jxgEQeXHuPq8VdbyYFNkANyIax3SK0QXsjxwxJEjRbgxwuJP6vYfPLZrwtx+975qUAGQGeAlI0qyD+41Te8cLA== #32 char length required
-  access-token-expiration: 604800000      # 7 days
-  refresh-token-expiration: 2592000000    # 30 days
+  secret-key: ${JWT_SECRET_KEY:jxgEQeXHuPq8VdbyYFNkANyIax3SK0QXsjxwxJEjRbgxwuJP6vYfPLZrwtx+975qUAGQGeAlI0qyD+41Te8cLA==} #32 char length required
+  access-token-expiration: ${JWT_ACCESS_TOKEN_EXP:604800000}      # 7 days
+  refresh-token-expiration: ${JWT_REFRESH_TOKEN_EXP:2592000000}    # 30 days
 
 tsid:
   node-id: 456
