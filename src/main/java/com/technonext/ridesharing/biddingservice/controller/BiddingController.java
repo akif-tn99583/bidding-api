@@ -10,6 +10,7 @@ import com.technonext.ridesharing.biddingservice.model.dto.request.BidActionRequ
 import com.technonext.ridesharing.biddingservice.model.dto.response.ActiveBidsResponse;
 import com.technonext.ridesharing.biddingservice.model.dto.response.BidResponse;
 import com.technonext.ridesharing.biddingservice.service.BiddingService;
+import com.technonext.ridesharing.biddingservice.service.impl.BiddingServiceImpl;
 import com.technonext.ridesharing.biddingservice.util.DateTimeUtils;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -36,7 +37,6 @@ public class BiddingController {
             summary = "Get Active Bids",
             description = "Fetch all active bids for a given participant"
     )
-    //@Secured({AuthorityConstants.ROLE_DRIVER})
     @GetMapping(ApiRoutes.BidController.GET_ACTIVE_BIDS)
     public ResponseEntity<ApiResponse<List<ActiveBidsResponse>>> getActiveBids(
             @RequestParam("participant_id") String participantId
@@ -59,7 +59,6 @@ public class BiddingController {
             summary = "Act on a Bid",
             description = "Accept, Reject, or Counter a bid"
     )
-    //@Secured({AuthorityConstants.ROLE_USER, AuthorityConstants.ROLE_DRIVER})
     @PutMapping(ApiRoutes.BidController.ACT_ON_BID)
     public ResponseEntity<ApiResponse<BidResponse>> actOnBid(
             @PathVariable("bid_id") String bidId,

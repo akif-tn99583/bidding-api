@@ -102,7 +102,7 @@ public class JwtGrpcAuthInterceptor implements ServerInterceptor {
         } catch (StatusRuntimeException e) {
             throw e;
         } catch (Exception e) {
-            log.error("Error during gRPC authentication", e);
+            log.warn("Error during gRPC authentication", e);
             throw Status.INTERNAL
                 .withDescription("Internal authentication error")
                 .asRuntimeException();

@@ -1,14 +1,14 @@
-package com.technonext.ridesharing.biddingservice.service.mapper;
+package com.technonext.ridesharing.biddingservice.model.mapper;
 
 import com.technonext.ridesharing.biddingservice.model.dto.response.CancelBiddingSessionResponse;
 import com.technonext.ridesharing.biddingservice.model.dto.response.ExtendBiddingSessionResponse;
 import com.technonext.ridesharing.biddingservice.model.entity.*;
-import com.technonext.ridesharing.biddingservice.model.enums.ParticipantRole;
+import com.technonext.ridesharing.biddingservice.enums.ParticipantRole;
 import com.technonext.ridesharing.biddingservice.model.dto.request.BiddingSessionRequest;
 import com.technonext.ridesharing.biddingservice.model.dto.response.BiddingSessionDetailsResponse;
 import com.technonext.ridesharing.biddingservice.model.dto.response.BiddingSessionResponse;
-import com.technonext.ridesharing.biddingservice.model.enums.SelectionMethod;
-import com.technonext.ridesharing.biddingservice.model.enums.SessionStatus;
+import com.technonext.ridesharing.biddingservice.enums.SelectionMethod;
+import com.technonext.ridesharing.biddingservice.enums.SessionStatus;
 import org.springframework.stereotype.Component;
 
 import java.time.Instant;
@@ -135,7 +135,7 @@ public class BiddingSessionMapper {
         return BiddingSession.builder()
                 .sessionId(sessionId)
                 .passengerId(request.getUser().getParticipantId())
-                .status(com.technonext.ridesharing.biddingservice.model.enums.SessionStatus.ACTIVE)
+                .status(SessionStatus.ACTIVE)
                 .sessionTimeoutAt(sessionTimeoutAt)
                 .autoAcceptEnabled(request.getUser().getUserPreference().getAutoAccept())
                 .autoAcceptPrice(request.getUser().getUserPreference().getPreferredFare())
@@ -158,7 +158,6 @@ public class BiddingSessionMapper {
         return BiddingSessionResponse.builder()
                 .sessionId(session.getSessionId())
                 .status(session.getStatus().name())
-                .createdAt(convertToInstant(session.getCreatedAt()))
                 .sessionTimeoutAt(convertToInstant(session.getSessionTimeoutAt()))
                 .message("Bidding session created successfully")
                 .build();
@@ -237,7 +236,6 @@ public class BiddingSessionMapper {
                 .amount(bid.getAmount())
                 .message(bid.getMessage())
                 .status(bid.getDriverStatus().name())
-                .createdAt(convertToInstant(bid.getCreatedAt()))
                 .fromParticipantName(fromParticipantName)
                 .build();
     }

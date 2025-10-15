@@ -13,7 +13,8 @@ import com.technonext.ridesharing.biddingservice.model.dto.response.BiddingSessi
 import com.technonext.ridesharing.biddingservice.model.dto.response.BiddingSessionResponse;
 import com.technonext.ridesharing.biddingservice.model.dto.response.CancelBiddingSessionResponse;
 import com.technonext.ridesharing.biddingservice.model.dto.response.ExtendBiddingSessionResponse;
-import com.technonext.ridesharing.biddingservice.service.BiddingService;
+import com.technonext.ridesharing.biddingservice.service.BiddingSessionService;
+import com.technonext.ridesharing.biddingservice.service.impl.BiddingServiceImpl;
 import com.technonext.ridesharing.biddingservice.util.DateTimeUtils;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -34,13 +35,12 @@ import static com.technonext.ridesharing.biddingservice.constant.ApiRoutes.API_V
 @Log4j2
 public class BiddingSessionController {
     public static final String ENTITY_NAME = "BIDDING_SESSION";
-    private final BiddingService biddingSessionService;
+    private final BiddingSessionService biddingSessionService;
 
     @Operation(
             summary = "Create Bidding Session",
             description = "Create a new bidding session for drivers and users"
     )
-   // @Secured({AuthorityConstants.ROLE_USER})
     @PostMapping(ApiRoutes.BiddingSessionController.CREATE_SESSION)
     public ResponseEntity<ApiResponse<BiddingSessionResponse>> createBiddingSession(
             @Valid @RequestBody BiddingSessionRequest request
@@ -68,7 +68,6 @@ public class BiddingSessionController {
             summary = "Get Bidding Session Details",
             description = "Fetch session details (visibility based on participant role)"
     )
-    //@Secured({AuthorityConstants.ROLE_USER})
     @GetMapping(ApiRoutes.BiddingSessionController.GET_SESSION_DETAILS)
     public ResponseEntity<ApiResponse<BiddingSessionDetailsResponse>> getBiddingSessionDetails(
             @PathVariable("session_id") String sessionId,

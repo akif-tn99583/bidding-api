@@ -9,6 +9,6 @@ public class ApiResponse<T> {
     private String status;
     private String message;
     private T data;
-    //private ErrorResponse errors;
+    private ErrorResponse errors;
     private MetaData meta;
 }
