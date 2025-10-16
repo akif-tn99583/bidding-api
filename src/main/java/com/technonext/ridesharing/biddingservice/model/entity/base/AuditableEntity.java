@@ -27,7 +27,7 @@ public abstract class AuditableEntity {
 
     @CreatedDate
     @Column(name = "created_at")
-    private Instant createdAt;
+    private Instant createdAt = Instant.now();
 
     @LastModifiedBy
     @Column(name = "updated_by")
@@ -35,5 +35,5 @@ public abstract class AuditableEntity {
 
     @LastModifiedDate
     @Column(name = "updated_at")
-    private Instant updatedAt;
+    private Instant updatedAt = Instant.now();
 }
