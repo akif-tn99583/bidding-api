@@ -237,6 +237,7 @@ public class BiddingSessionMapper {
                 .message(bid.getMessage())
                 .status(bid.getDriverStatus().name())
                 .fromParticipantName(fromParticipantName)
+                .createdAt(bid.getCreatedAt())
                 .build();
     }
 

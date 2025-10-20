@@ -229,7 +229,7 @@ public class BiddingSessionServiceImpl implements BiddingSessionService {
                     return biddingSessionMapper.mapToBidDetailsDto(bid, fromParticipantName);
                 })
                 .sorted(Comparator.comparing(BiddingSessionDetailsResponse.BidDetails::getCreatedAt))
-                .collect(Collectors.toList());
+                .toList();
     }
 
     private String getParticipantName(String sessionId, String participantId) {
