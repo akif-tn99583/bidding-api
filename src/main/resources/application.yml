@@ -101,4 +101,19 @@ springdoc:
     path: /swagger-ui.html
     enabled: true
 
-
+logging:
+  level:
+    root: INFO
+    com.technonext: INFO
+    org.hibernate.SQL: INFO
+    org.springframework.jdbc.core.JdbcTemplate: INFO
+    io.grpc: INFO
+    net.devh.boot.grpc.client: DEBUG
+    org.apache.kafka.clients.NetworkClient: ERROR
+    org.apache.kafka.clients: ERROR
+    io.micrometer.tracing: INFO
+    io.opentelemetry: WARN
+    com.zaxxer.hikari: INFO              # Enable HikariCP logging
+    com.zaxxer.hikari.HikariConfig: INFO
+  pattern:
+    level: '%5p [${spring.application.name:},%X{traceId:-},%X{spanId:-}]'
