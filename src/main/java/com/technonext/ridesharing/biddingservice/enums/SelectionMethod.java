@@ -1,4 +1,4 @@
-package com.technonext.ridesharing.biddingservice.model.enums;
+package com.technonext.ridesharing.biddingservice.enums;
 
 public enum SelectionMethod {
     AUTO_ACCEPT,

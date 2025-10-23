@@ -1,21 +1,21 @@
 package com.technonext.ridesharing.biddingservice.model.entity;
 
-import com.technonext.ridesharing.biddingservice.model.enums.ParticipantRole;
+import com.technonext.ridesharing.biddingservice.enums.ParticipantRole;
+import com.technonext.ridesharing.biddingservice.model.entity.base.AuditableEntity;
 import jakarta.persistence.*;
-import lombok.Data;
-import lombok.NoArgsConstructor;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
+import lombok.*;
 
 import java.math.BigDecimal;
 
 @Entity
-@Table(name = "session_participants", schema = "bidding")
-@Data
+@Table(name = "session_participants")
+@Getter
+@Setter
+@Builder
+@EqualsAndHashCode(callSuper = true)
 @NoArgsConstructor
 @AllArgsConstructor
-@Builder
-public class SessionParticipant {
+public class SessionParticipant extends AuditableEntity {
     @Id
     private String id;
 
@@ -36,4 +36,9 @@ public class SessionParticipant {
     private Boolean autoAccept;
     private BigDecimal preferredFare;
     private String preferredFareCurrency;
+
+    // Read-only reference to TripDetails
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "trip_details_id", insertable = false, updatable = false)
+    private TripDetails tripDetails;
 }

@@ -1,26 +1,23 @@
 package com.technonext.ridesharing.biddingservice.model.entity;
 
-import com.technonext.ridesharing.biddingservice.model.enums.SessionStatus;
-import com.technonext.ridesharing.biddingservice.model.enums.SelectionMethod;
+import com.technonext.ridesharing.biddingservice.enums.SessionStatus;
+import com.technonext.ridesharing.biddingservice.enums.SelectionMethod;
+import com.technonext.ridesharing.biddingservice.model.entity.base.AuditableEntity;
 import jakarta.persistence.*;
-import org.hibernate.annotations.CreationTimestamp;
-import org.hibernate.annotations.UpdateTimestamp;
-import lombok.Data;
-import lombok.NoArgsConstructor;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-
+import lombok.*;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
 @Entity
-@Table(name = "bidding_sessions", schema = "bidding")
-@Data
+@Table(name = "bidding_sessions")
+@Getter
+@Setter
+@Builder
+@EqualsAndHashCode(callSuper = true)
 @NoArgsConstructor
 @AllArgsConstructor
-@Builder
-public class BiddingSession {
+public class BiddingSession extends AuditableEntity {
     @Id
     private String sessionId;
 
@@ -56,15 +53,9 @@ public class BiddingSession {
     @JoinColumn(name = "trip_details_id")
     private TripDetails tripDetails;
 
-    @OneToMany(cascade = CascadeType.ALL)
-    @JoinColumn(name = "bid_offers_id")
+    @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @JoinColumn(name = "session_id")
     private List<BidOffer> bids;
-
-    @CreationTimestamp
-    private LocalDateTime createdAt;
-
-    @UpdateTimestamp
-    private LocalDateTime updatedAt;
 
     @Column
     private LocalDateTime completedAt;

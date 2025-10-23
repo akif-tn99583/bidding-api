@@ -1,8 +1,8 @@
-package com.technonext.ridesharing.biddingservice.service.mapper;
+package com.technonext.ridesharing.biddingservice.model.mapper;
 
 import com.technonext.ridesharing.biddingservice.model.entity.BidOffer;
 import com.technonext.ridesharing.biddingservice.model.entity.BiddingSession;
-import com.technonext.ridesharing.biddingservice.model.enums.BidStatus;
+import com.technonext.ridesharing.biddingservice.enums.BidStatus;
 import com.technonext.ridesharing.biddingservice.model.dto.request.BiddingSessionRequest;
 import com.technonext.ridesharing.biddingservice.model.dto.response.BidResponse;
 import com.technonext.ridesharing.biddingservice.model.dto.response.ActiveBidsResponse;
@@ -24,11 +24,11 @@ public class BidMapper {
     private final LocationMapper locationMapper;
     private final BidOfferRepository bidOfferRepository;
 
-    public List<BidOffer> buildInitialBidOffers(String sessionId, BiddingSessionRequest request, String passengerId) {
+    public List<BidOffer> buildInitialBidOffers(BiddingSession session, BiddingSessionRequest request, String passengerId) {
         return request.getDrivers().stream()
                 .map(driver -> BidOffer.builder()
                         .bidId(UUID.randomUUID().toString())
-                        .sessionId(sessionId)
+                        .biddingSession(session)  // ✅ set the entity, not the ID
                         .userId(passengerId)
                         .driverId(driver.getParticipantId())
                         .userStatus(BidStatus.PENDING)
@@ -36,6 +36,7 @@ public class BidMapper {
                         .build())
                 .collect(Collectors.toList());
     }
+
 
     public BidResponse buildBidResponse(BidOffer bidOffer,
                                         String participantId,
@@ -45,13 +46,12 @@ public class BidMapper {
 
         return BidResponse.builder()
                 .bidId(bidOffer.getBidId())
-                .sessionId(bidOffer.getSessionId())
+                .sessionId(bidOffer.getBiddingSession().getSessionId())
                 .fromParticipantId(participantId)
                 .toParticipantId(isUser ? bidOffer.getDriverId() : bidOffer.getUserId())
                 .amount(bidOffer.getAmount())
                 .message(bidOffer.getMessage())
                 .status(isUser ? bidOffer.getUserStatus().name() : bidOffer.getDriverStatus().name())
-                .createdAt(convertToInstant(bidOffer.getCreatedAt()))
                 .autoAcceptTriggered(autoAcceptTriggered)
                 .autoAcceptMessage(sessionCompleted ? "Session completed - both parties accepted" : null)
                 .build();
@@ -69,7 +69,7 @@ public class BidMapper {
 
     public ActiveBidsResponse.ActiveSession buildActiveSessionForDriver(BiddingSession session, String driverId) {
         // Find current bid for this driver
-        ActiveBidsResponse.CurrentBid currentBid = bidOfferRepository.findBySessionIdAndDriverId(session.getSessionId(), driverId)
+        ActiveBidsResponse.CurrentBid currentBid = bidOfferRepository.findByBiddingSession_SessionIdAndDriverId(session.getSessionId(), driverId)
                 .map(this::buildCurrentBid)
                 .orElse(null);
 
@@ -93,7 +93,6 @@ public class BidMapper {
                 .amount(bid.getAmount())
                 .message(bid.getMessage())
                 .status(bid.getUserStatus().name())
-                .createdAt(convertToInstant(bid.getCreatedAt()))
                 .build();
     }
 

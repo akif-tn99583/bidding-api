@@ -1,0 +1,246 @@
+package com.technonext.ridesharing.biddingservice.service.impl;
+
+import com.technonext.ridesharing.biddingservice.constant.status_dictionary.BiddingStatusDictionary;
+import com.technonext.ridesharing.biddingservice.exception.BiddingException;
+import com.technonext.ridesharing.biddingservice.model.dto.request.BidActionRequest;
+import com.technonext.ridesharing.biddingservice.model.dto.response.ActiveBidsResponse;
+import com.technonext.ridesharing.biddingservice.model.dto.response.BidResponse;
+import com.technonext.ridesharing.biddingservice.model.dto.response.BiddingSessionDetailsResponse;
+import com.technonext.ridesharing.biddingservice.model.entity.BidOffer;
+import com.technonext.ridesharing.biddingservice.model.entity.BiddingSession;
+import com.technonext.ridesharing.biddingservice.model.entity.SessionParticipant;
+import com.technonext.ridesharing.biddingservice.enums.BidAction;
+import com.technonext.ridesharing.biddingservice.enums.BidStatus;
+import com.technonext.ridesharing.biddingservice.enums.ParticipantRole;
+import com.technonext.ridesharing.biddingservice.repository.BidOfferRepository;
+import com.technonext.ridesharing.biddingservice.repository.BiddingSessionRepository;
+import com.technonext.ridesharing.biddingservice.service.BiddingEventService;
+import com.technonext.ridesharing.biddingservice.service.BiddingService;
+import com.technonext.ridesharing.biddingservice.service.BiddingSessionService;
+import com.technonext.ridesharing.biddingservice.model.mapper.BidMapper;
+import com.technonext.ridesharing.biddingservice.model.mapper.BiddingSessionMapper;
+import com.technonext.ridesharing.biddingservice.service.util.DateTimeService;
+import com.technonext.ridesharing.biddingservice.service.validation.ValidationService;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.log4j.Log4j2;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.math.BigDecimal;
+import java.util.Collections;
+import java.util.List;
+import java.util.Objects;
+
+@Service
+@RequiredArgsConstructor
+@Log4j2
+public class BiddingServiceImpl implements BiddingService {
+
+    private final BiddingSessionRepository biddingSessionRepository;
+    private final BidOfferRepository bidOfferRepository;
+
+    private final BiddingSessionMapper biddingSessionMapper;
+    private final BidMapper bidMapper;
+    private final ValidationService validationService;
+    private final DateTimeService dateTimeService;
+    private final BiddingEventService biddingEventService;
+    private final BiddingSessionService biddingSessionService;
+
+    @Override
+    public List<ActiveBidsResponse> getActiveBids(String participantId) {
+        log.info("Getting active bids for driver: {}", participantId);
+        List<BiddingSession> activeSessions = biddingSessionRepository
+                .findActiveSessionsByDriverId(participantId);
+        return Collections.singletonList(bidMapper.buildActiveBidsResponse(activeSessions, participantId));
+    }
+
+    @Transactional
+    @Override
+    public BidResponse actOnBid(String bidId, String participantId, BidActionRequest request)
+            throws BiddingException {
+        log.info("Acting on bid: {} by participant: {} with action: {}",
+                bidId, participantId, request.getAction());
+
+        BidOffer bidOffer = findBidById(bidId);
+        ParticipantRole participantRole = validationService.validateParticipantAuthorization(
+                bidOffer, participantId, "act on"
+        );
+
+        BiddingSession session = biddingSessionService.findSessionById(
+                bidOffer.getBiddingSession().getSessionId()
+        );
+
+        validationService.validateSessionIsActive(session, "act on bid");
+
+        BidAction action = BidAction.valueOf(request.getAction().toUpperCase());
+        updateBidStatus(bidOffer, participantId, action, request);
+
+        bidOffer.setAmount(request.getCounterAmount());
+        bidOffer.setMessage(request.getMessage());
+        bidOfferRepository.save(bidOffer);
+
+        boolean sessionCompleted = checkAndHandleAutoAccept(bidOffer, session, participantRole);
+
+        BidResponse bidResponse = bidMapper.buildBidResponse(
+                bidOffer, participantId, sessionCompleted, false
+        );
+
+        publishBidActionEvents(session, bidOffer, participantRole, bidResponse, sessionCompleted);
+
+        if (sessionCompleted) {
+            biddingSessionService.endSession(session.getSessionId());
+        }
+
+        return bidResponse;
+    }
+
+    // ========================= PRIVATE HELPER METHODS =========================
+
+    private BidOffer findBidById(String bidId) throws BiddingException {
+        return bidOfferRepository.findById(bidId)
+                .orElseThrow(() -> new BiddingException(
+                        "Bid not found: " + bidId,
+                        BiddingStatusDictionary.BID_NOT_FOUND.getStatusCode()
+                ));
+    }
+
+    private void updateBidStatus(BidOffer bidOffer, String participantId, BidAction action,
+                                 BidActionRequest request) throws BiddingException {
+        boolean isUser = bidOffer.getUserId().equals(participantId);
+
+        switch (action) {
+            case ACCEPT -> setBidStatus(bidOffer, isUser, BidStatus.ACCEPT);
+            case REJECT -> setBidStatus(bidOffer, isUser, BidStatus.DECLINE);
+            case COUNTER -> handleCounterBid(bidOffer, request);
+        }
+    }
+
+    private void setBidStatus(BidOffer bidOffer, boolean isUser, BidStatus status) {
+        if (isUser) {
+            bidOffer.setUserStatus(status);
+        } else {
+            bidOffer.setDriverStatus(status);
+        }
+    }
+
+    private void handleCounterBid(BidOffer bidOffer, BidActionRequest request) throws BiddingException {
+        validationService.validateCounterBidRequest(request.getCounterAmount());
+        bidOffer.setAmount(request.getCounterAmount());
+        bidOffer.setMessage(request.getMessage());
+        bidOffer.setUserStatus(BidStatus.PENDING);
+        bidOffer.setDriverStatus(BidStatus.PENDING);
+    }
+
+    private boolean checkAndHandleAutoAccept(BidOffer bidOffer, BiddingSession session,
+                                             ParticipantRole participantRole) throws BiddingException {
+        boolean sessionCompleted = checkAndCompleteSession(bidOffer);
+
+        if (!sessionCompleted && participantRole == ParticipantRole.DRIVER) {
+            if (checkAutoAccept(session, bidOffer.getAmount())) {
+                log.info("Auto-accept conditions met for session: {} by driver: {} with amount: {}",
+                        session.getSessionId(), bidOffer.getDriverId(), bidOffer.getAmount());
+
+                bidOffer.setDriverStatus(BidStatus.ACCEPT);
+                bidOffer.setUserStatus(BidStatus.ACCEPT);
+                bidOfferRepository.save(bidOffer);
+
+                sessionCompleted = checkAndCompleteSession(bidOffer);
+            }
+        }
+
+        return sessionCompleted;
+    }
+
+    private boolean checkAndCompleteSession(BidOffer bidOffer) throws BiddingException {
+        if (bidOffer.getUserStatus() == BidStatus.ACCEPT) {
+            BiddingSession session = biddingSessionService.findSessionById(
+                    bidOffer.getBiddingSession().getSessionId()
+            );
+
+            validationService.validateSessionIsActive(session, "complete");
+
+            biddingSessionMapper.updateSessionForCompletion(
+                    session, bidOffer, dateTimeService.getCurrentDateTime()
+            );
+            biddingSessionRepository.save(session);
+
+            log.info("Session {} completed with driver {} at fare {}",
+                    session.getSessionId(), session.getSelectedDriverId(), session.getFinalAgreedFare());
+            return true;
+        }
+        return false;
+    }
+
+    private boolean checkAutoAccept(BiddingSession session, BigDecimal driverAmount) {
+        return session.isAutoAcceptEnabled() &&
+                Objects.nonNull(driverAmount) &&
+                driverAmount.compareTo(session.getAutoAcceptPrice()) <= 0;
+    }
+
+    // ========================= EVENT PUBLISHING METHODS =========================
+
+    private void publishBidActionEvents(BiddingSession session, BidOffer bidOffer,
+                                        ParticipantRole participantRole, BidResponse bidResponse,
+                                        boolean sessionCompleted) throws BiddingException {
+        String passengerId = session.getPassengerId();
+        String driverId = bidOffer.getDriverId();
+        String tripRequestId = session.getTripDetails().getClientTripRequestId();
+
+        if (participantRole == ParticipantRole.DRIVER) {
+            BiddingSessionDetailsResponse passengerDetails = biddingSessionService
+                    .getBiddingSessionDetails(session.getSessionId(), passengerId);
+
+            biddingEventService.publishBidActionEventsForDriverInitiated(
+                    session.getSessionId(),
+                    bidOffer.getBidId(),
+                    bidOffer.getDriverId(),
+                    bidResponse,
+                    passengerId,
+                    passengerDetails
+            );
+        } else {
+            ActiveBidsResponse driverActiveBids = getActiveBids(driverId).getFirst();
+
+            biddingEventService.publishBidActionEventsForPassengerInitiated(
+                    session.getSessionId(),
+                    bidOffer.getBidId(),
+                    passengerId,
+                    bidResponse,
+                    driverId,
+                    driverActiveBids,
+                    tripRequestId
+            );
+        }
+
+        if (sessionCompleted) {
+            publishSessionCompletedEvents(session, tripRequestId, passengerId);
+        }
+    }
+
+    private void publishSessionCompletedEvents(BiddingSession session, String tripRequestId,
+                                               String passengerId) throws BiddingException {
+        BiddingSessionDetailsResponse passengerDetails = biddingSessionService
+                .getBiddingSessionDetails(session.getSessionId(), passengerId);
+
+        List<String> allDriverIds = session.getTripDetails().getDriverDetailsList().stream()
+                .map(SessionParticipant::getParticipantId)
+                .toList();
+
+        List<ActiveBidsResponse> allDriversActiveBids = allDriverIds.stream()
+                .map(dId -> getActiveBids(dId).getFirst())
+                .toList();
+
+        biddingEventService.publishSessionCompletedEvents(
+                session.getSessionId(),
+                session.getSelectedDriverId(),
+                session.getFinalAgreedFare(),
+                session.getSelectionMethod().name(),
+                session.getCompletedAt(),
+                passengerId,
+                passengerDetails,
+                allDriverIds,
+                tripRequestId,
+                allDriversActiveBids
+        );
+    }
+}

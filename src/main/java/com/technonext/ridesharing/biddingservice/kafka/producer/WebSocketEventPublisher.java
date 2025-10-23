@@ -41,11 +41,11 @@ public class WebSocketEventPublisher {
                 if (ex == null) {
                     log.debug("Message sent to topic: {}", topic);
                 } else {
-                    log.error("Failed to send message to topic: {}", topic, ex);
+                    log.warn("Failed to send message to topic: {}", topic, ex);
                 }
             });
         } catch (Exception e) {
-            log.error("Error sending message to topic: {}", topic, e);
+            log.warn("Error sending message to topic: {}", topic, e);
         }
     }
 }

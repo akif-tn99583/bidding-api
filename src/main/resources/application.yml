@@ -26,11 +26,11 @@ spring:
 
   jpa:
     hibernate:
-      ddl-auto: create
+      ddl-auto: validate
     properties:
       hibernate:
         dialect: org.hibernate.dialect.PostgreSQLDialect
-        format_sql: false
+        format_sql: true
     show-sql: false
   data:
     redis:
@@ -38,6 +38,14 @@ spring:
       port: ${SPRING_REDIS_PORT:6379}
       password: ${SPRING_REDIS_PASSWORD:}
       connect-timeout: 2s
+  flyway:
+    url: jdbc:postgresql://${SPRING_POSTGRES_HOST:localhost}:${SPRING_POSTGRES_PORT:5432}/${SPRING_POSTGRES_DB:biddingservice}
+    user: ${SPRING_POSTGRES_USER:postgres}
+    password: ${SPRING_POSTGRES_PASSWORD:sql}
+    baseline-on-migrate: true
+    locations: classpath:db/migration
+    repair-on-migrate: true
+    out-of-order: true
 
   jackson:
     property-naming-strategy: SNAKE_CASE
@@ -93,4 +101,19 @@ springdoc:
     path: /swagger-ui.html
     enabled: true
 
-
+logging:
+  level:
+    root: INFO
+    com.technonext: INFO
+    org.hibernate.SQL: INFO
+    org.springframework.jdbc.core.JdbcTemplate: INFO
+    io.grpc: INFO
+    net.devh.boot.grpc.client: DEBUG
+    org.apache.kafka.clients.NetworkClient: ERROR
+    org.apache.kafka.clients: ERROR
+    io.micrometer.tracing: INFO
+    io.opentelemetry: WARN
+    com.zaxxer.hikari: INFO              # Enable HikariCP logging
+    com.zaxxer.hikari.HikariConfig: INFO
+  pattern:
+    level: '%5p [${spring.application.name:},%X{traceId:-},%X{spanId:-}]'

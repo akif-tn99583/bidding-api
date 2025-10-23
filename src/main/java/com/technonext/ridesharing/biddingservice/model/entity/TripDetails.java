@@ -1,20 +1,21 @@
 package com.technonext.ridesharing.biddingservice.model.entity;
 
+import com.technonext.ridesharing.biddingservice.model.entity.base.AuditableEntity;
 import jakarta.persistence.*;
-import lombok.Data;
-import lombok.NoArgsConstructor;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
+import lombok.*;
 
 import java.util.List;
 
 @Entity
-@Table(name = "trip_details", schema = "bidding")
-@Data
+@Table(name = "trip_details")
+@Getter
+@Setter
+@Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@Builder
-public class TripDetails {
+@EqualsAndHashCode(callSuper = true)
+public class TripDetails extends AuditableEntity {
+
     @Id
     private String id;
 
@@ -62,7 +63,7 @@ public class TripDetails {
     private SessionLocation destination;
 
     @OneToMany(cascade = CascadeType.ALL)
-    @JoinColumn(name = "trip_details_id")
+    @JoinColumn(name = "trip_details_id") // foreign key in session_locations
     private List<SessionLocation> stoppages;
 
     @OneToOne(cascade = CascadeType.ALL)
@@ -70,6 +71,6 @@ public class TripDetails {
     private SessionParticipant userDetails;
 
     @OneToMany(cascade = CascadeType.ALL)
-    @JoinColumn(name = "trip_details_id")
+    @JoinColumn(name = "trip_details_id") // foreign key in session_participants
     private List<SessionParticipant> driverDetailsList;
 }

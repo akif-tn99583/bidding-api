@@ -62,11 +62,11 @@ public class TripFinderEventPublisher {
             CompletableFuture<SendResult<String, Object>> future = kafkaTemplate.send(topic, payload);
             future.whenComplete((result, ex) -> {
                 if (ex != null) {
-                    log.error("Failed to send message to topic: {}", topic, ex);
+                    log.warn("Failed to send message to topic: {}", topic, ex);
                 }
             });
         } catch (Exception e) {
-            log.error("Error sending message to topic: {}", topic, e);
+            log.warn("Error sending message to topic: {}", topic, e);
         }
     }
 }

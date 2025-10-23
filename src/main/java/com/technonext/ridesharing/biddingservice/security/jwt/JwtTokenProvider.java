@@ -84,9 +84,9 @@ public class JwtTokenProvider {
                 .parseSignedClaims(token);
             return true;
         } catch (JwtException e) {
-            log.error("JWT token validation failed: {}", e.getMessage());
+            log.warn("JWT token validation failed: {}", e.getMessage());
         } catch (IllegalArgumentException e) {
-            log.error("JWT claims string is empty: {}", e.getMessage());
+            log.warn("JWT claims string is empty: {}", e.getMessage());
         }
         return false;
     }

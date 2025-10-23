@@ -1,18 +1,19 @@
 package com.technonext.ridesharing.biddingservice.model.entity;
 
+import com.technonext.ridesharing.biddingservice.model.entity.base.AuditableEntity;
 import jakarta.persistence.*;
-import lombok.Data;
-import lombok.NoArgsConstructor;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
+import lombok.*;
 
 @Entity
-@Table(name = "session_locations", schema = "bidding")
-@Data
+@Table(name = "session_locations")
+@Getter
+@Setter
+@Builder
+@EqualsAndHashCode(callSuper = true)
 @NoArgsConstructor
 @AllArgsConstructor
-@Builder
-public class SessionLocation {
+public class SessionLocation extends AuditableEntity {
+
     @Id
     private String id;
 
@@ -23,4 +24,9 @@ public class SessionLocation {
     private String source;
     private String accuracy;
     private String placeId;
+
+    // Read-only reference to TripDetails
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "trip_details_id", insertable = false, updatable = false)
+    private TripDetails tripDetails;
 }
