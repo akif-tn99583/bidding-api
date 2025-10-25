@@ -75,8 +75,6 @@ public class BiddingServiceImpl implements BiddingService {
         BidAction action = BidAction.valueOf(request.getAction().toUpperCase());
         updateBidStatus(bidOffer, participantId, action, request);
 
-        bidOffer.setAmount(request.getCounterAmount());
-        bidOffer.setMessage(request.getMessage());
         bidOfferRepository.save(bidOffer);
 
         boolean sessionCompleted = checkAndHandleAutoAccept(bidOffer, session, participantRole);
@@ -110,7 +108,7 @@ public class BiddingServiceImpl implements BiddingService {
 
         switch (action) {
             case ACCEPT -> setBidStatus(bidOffer, isUser, BidStatus.ACCEPT);
-            case REJECT -> setBidStatus(bidOffer, isUser, BidStatus.DECLINE);
+            case REJECT -> setBidStatus(bidOffer, isUser, BidStatus.REJECT);
             case COUNTER -> handleCounterBid(bidOffer, request);
         }
     }

@@ -31,6 +31,7 @@ public class BidMapper {
                         .biddingSession(session)  // ✅ set the entity, not the ID
                         .userId(passengerId)
                         .driverId(driver.getParticipantId())
+                        .amount(session.getInitialFare())
                         .userStatus(BidStatus.PENDING)
                         .driverStatus(BidStatus.PENDING)
                         .build())

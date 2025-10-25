@@ -3,6 +3,6 @@ package com.technonext.ridesharing.biddingservice.enums;
 public enum BidStatus {
     PENDING,
     ACCEPT,
-    DECLINE,
+    REJECT,
     EXPIRED
 }
