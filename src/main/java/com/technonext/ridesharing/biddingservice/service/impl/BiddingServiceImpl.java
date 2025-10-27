@@ -75,8 +75,6 @@ public class BiddingServiceImpl implements BiddingService {
         BidAction action = BidAction.valueOf(request.getAction().toUpperCase());
         updateBidStatus(bidOffer, participantId, action, request);
 
-        bidOffer.setAmount(request.getCounterAmount());
-        bidOffer.setMessage(request.getMessage());
         bidOfferRepository.save(bidOffer);
 
         boolean sessionCompleted = checkAndHandleAutoAccept(bidOffer, session, participantRole);
@@ -110,8 +108,8 @@ public class BiddingServiceImpl implements BiddingService {
 
         switch (action) {
             case ACCEPT -> setBidStatus(bidOffer, isUser, BidStatus.ACCEPT);
-            case REJECT -> setBidStatus(bidOffer, isUser, BidStatus.DECLINE);
-            case COUNTER -> handleCounterBid(bidOffer, request);
+            case REJECT -> setBidStatus(bidOffer, isUser, BidStatus.REJECT);
+            case COUNTER -> handleCounterBid(bidOffer, isUser, request);
         }
     }
 
@@ -123,12 +121,17 @@ public class BiddingServiceImpl implements BiddingService {
         }
     }
 
-    private void handleCounterBid(BidOffer bidOffer, BidActionRequest request) throws BiddingException {
+    private void handleCounterBid(BidOffer bidOffer, boolean isUser, BidActionRequest request) throws BiddingException {
         validationService.validateCounterBidRequest(request.getCounterAmount());
         bidOffer.setAmount(request.getCounterAmount());
         bidOffer.setMessage(request.getMessage());
-        bidOffer.setUserStatus(BidStatus.PENDING);
-        bidOffer.setDriverStatus(BidStatus.PENDING);
+        if (isUser) {
+            bidOffer.setUserStatus(BidStatus.COUNTER);
+            bidOffer.setDriverStatus(BidStatus.PENDING);
+        } else {
+            bidOffer.setDriverStatus(BidStatus.COUNTER);
+            bidOffer.setUserStatus(BidStatus.PENDING);
+        }
     }
 
     private boolean checkAndHandleAutoAccept(BidOffer bidOffer, BiddingSession session,

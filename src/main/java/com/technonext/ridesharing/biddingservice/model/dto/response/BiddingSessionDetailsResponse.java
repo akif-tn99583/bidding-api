@@ -20,7 +20,14 @@ public class BiddingSessionDetailsResponse {
     private Instant sessionTimeoutAt;
     private Boolean autoAcceptEnabled;
     private BigDecimal autoAcceptPrice;
+
+    //Todo: Make a separate object
     private BigDecimal initialFare;
+    private BigDecimal maxFare;
+    private BigDecimal minFare;
+    private String increaseSteps;
+    private String decreaseSteps;
+    private String currency;
 
     private TripDetails tripDetails;
     private Location pickup;
@@ -78,8 +85,11 @@ public class BiddingSessionDetailsResponse {
         private String fullName;
         private String mobileNumber;
         private Double rating;
+        private String profilePicturePath;
         private Double currentLatitude;
         private Double currentLongitude;
+        private String totalRide;
+        private Vehicle assignedVehicle;
     }
 
     @Data
@@ -96,5 +106,24 @@ public class BiddingSessionDetailsResponse {
         private Integer estimatedArrivalMinutes;
         private Instant createdAt;
         private String fromParticipantName;
+
+        private Double distanceToPickUp;
+        private Integer timeToPickUp;
+        private Double pickUpToDropOffDistance;
+        private Integer pickUpToDropOffTime;
+    }
+    @Data
+    @AllArgsConstructor
+    @NoArgsConstructor
+    @Builder
+    public static class Vehicle {
+        private String serviceType;
+        private String serviceOption;
+        private String name;
+        private String model;
+        private String brand;
+        private Integer year;
+        private String color;
+        private String numberPlate;
     }
 }

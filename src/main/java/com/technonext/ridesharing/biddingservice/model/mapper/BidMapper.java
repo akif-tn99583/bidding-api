@@ -10,6 +10,7 @@ import com.technonext.ridesharing.biddingservice.repository.BidOfferRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
@@ -31,8 +32,13 @@ public class BidMapper {
                         .biddingSession(session)  // ✅ set the entity, not the ID
                         .userId(passengerId)
                         .driverId(driver.getParticipantId())
+                        .amount(session.getInitialFare())
                         .userStatus(BidStatus.PENDING)
                         .driverStatus(BidStatus.PENDING)
+                        .distanceToPickUp(driver.getDriverDistanceToPickUp())
+                        .timeToPickUp(driver.getDriverTimeToPickUp())
+                        .pickUpToDropOffDistance(driver.getPickUpToDropOffDistance())
+                        .pickUpToDropOffTime(driver.getPickUpToDropOffTime())
                         .build())
                 .collect(Collectors.toList());
     }
@@ -78,6 +84,11 @@ public class BidMapper {
                 .tripId(session.getTripDetails().getTripId())
                 .sessionTimeoutAt(convertToInstant(session.getSessionTimeoutAt()))
                 .initialFare(session.getInitialFare())
+                .maxFare(BigDecimal.valueOf(session.getTripDetails().getFare().getMaxFare()))
+                .minFare(BigDecimal.valueOf(session.getTripDetails().getFare().getMinFare()))
+                .increaseSteps(session.getTripDetails().getFare().getIncreaseSteps())
+                .decreaseSteps(session.getTripDetails().getFare().getDecreaseSteps())
+                .currency(session.getTripDetails().getFare().getCurrency())
                 .pickup(locationMapper.mapToActiveBidsLocation(session.getTripDetails().getPickup()))
                 .destination(locationMapper.mapToActiveBidsLocation(session.getTripDetails().getDestination()))
                 .user(buildActiveBidsUser(session.getTripDetails().getUserDetails()))
@@ -93,6 +104,11 @@ public class BidMapper {
                 .amount(bid.getAmount())
                 .message(bid.getMessage())
                 .status(bid.getUserStatus().name())
+
+                .distanceToPickUp(bid.getPickUpToDropOffDistance())
+                .timeToPickUp(bid.getTimeToPickUp())
+                .pickUpToDropOffDistance(bid.getPickUpToDropOffDistance())
+                .pickUpToDropOffTime(bid.getPickUpToDropOffTime())
                 .build();
     }
 
@@ -101,6 +117,7 @@ public class BidMapper {
                 .participantId(userDetails.getParticipantId())
                 .fullName(userDetails.getFullName())
                 .rating(userDetails.getRating())
+                .profilePicturePath(userDetails.getProfilePicturePath())
                 .build();
     }
 
