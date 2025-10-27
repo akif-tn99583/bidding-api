@@ -41,4 +41,19 @@ public class SessionParticipant extends AuditableEntity {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "trip_details_id", insertable = false, updatable = false)
     private TripDetails tripDetails;
+
+    // Todo: Move to proper table
+    // Driver metadata
+    private String totalRide;
+
+    // Todo: Normalize later
+    // Driver vehicle metadata
+    private String serviceType;
+    private String serviceOption;
+    private String name;
+    private String model;
+    private String brand;
+    private Integer year;
+    private String color;
+    private String numberPlate;
 }

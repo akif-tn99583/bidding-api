@@ -25,7 +25,15 @@ public class ActiveBidsResponse {
         private String sessionId;
         private String tripId;
         private Instant sessionTimeoutAt;
+
+        //Todo: Make a separate object
         private BigDecimal initialFare;
+        private BigDecimal maxFare;
+        private BigDecimal minFare;
+        private String increaseSteps;
+        private String decreaseSteps;
+        private String currency;
+
         private Location pickup;
         private Location destination;
         private User user;
@@ -52,6 +60,7 @@ public class ActiveBidsResponse {
         private String participantId;
         private String fullName;
         private Double rating;
+        private String profilePicturePath;
     }
 
     @Data
@@ -64,5 +73,10 @@ public class ActiveBidsResponse {
         private String message;
         private String status;
         private Instant createdAt;
+
+        private Double distanceToPickUp;
+        private Integer timeToPickUp;
+        private Double pickUpToDropOffDistance;
+        private Integer pickUpToDropOffTime;
     }
 }

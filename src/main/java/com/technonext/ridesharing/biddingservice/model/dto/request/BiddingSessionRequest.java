@@ -111,6 +111,8 @@ public class BiddingSessionRequest {
         private Boolean biddingEnabled;
         private Double driverDistanceToPickUp;
         private Integer driverTimeToPickUp;
+        private Double pickUpToDropOffDistance;
+        private Integer pickUpToDropOffTime;
         private String totalRide;
         private VehicleDTO assignedVehicle;
     }
@@ -143,7 +145,6 @@ public class BiddingSessionRequest {
     @NoArgsConstructor
     @Builder
     public static class VehicleDTO {
-
         private String serviceType;
         private String serviceOption;
         private String name;
