@@ -109,6 +109,12 @@ public class BiddingSessionRequest {
         private Double currentLatitude;
         private Double currentLongitude;
         private Boolean biddingEnabled;
+        private Double driverDistanceToPickUp;
+        private Integer driverTimeToPickUp;
+        private Double pickUpToDropOffDistance;
+        private Integer pickUpToDropOffTime;
+        private String totalRide;
+        private VehicleDTO assignedVehicle;
     }
 
     @Data
@@ -133,5 +139,19 @@ public class BiddingSessionRequest {
         private Integer sessionTimeoutMinutes;
         private Integer participantTimeoutSeconds;
         private Integer maxCounterBids;
+    }
+    @Data
+    @AllArgsConstructor
+    @NoArgsConstructor
+    @Builder
+    public static class VehicleDTO {
+        private String serviceType;
+        private String serviceOption;
+        private String name;
+        private String model;
+        private String brand;
+        private Integer year;
+        private String color;
+        private String numberPlate;
     }
 }

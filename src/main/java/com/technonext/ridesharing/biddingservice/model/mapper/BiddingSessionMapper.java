@@ -11,6 +11,7 @@ import com.technonext.ridesharing.biddingservice.enums.SelectionMethod;
 import com.technonext.ridesharing.biddingservice.enums.SessionStatus;
 import org.springframework.stereotype.Component;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
@@ -95,6 +96,15 @@ public class BiddingSessionMapper {
                         .currentLatitude(driverDto.getCurrentLatitude())
                         .currentLongitude(driverDto.getCurrentLongitude())
                         .biddingEnabled(driverDto.getBiddingEnabled())
+                        .serviceType(driverDto.getAssignedVehicle().getServiceType())
+                        .serviceOption(driverDto.getAssignedVehicle().getServiceOption())
+                        .name(driverDto.getAssignedVehicle().getName())
+                        .model(driverDto.getAssignedVehicle().getModel())
+                        .brand(driverDto.getAssignedVehicle().getBrand())
+                        .year(driverDto.getAssignedVehicle().getYear())
+                        .color(driverDto.getAssignedVehicle().getColor())
+                        .numberPlate(driverDto.getAssignedVehicle().getNumberPlate())
+                        .totalRide(driverDto.getTotalRide())
                         .build())
                 .collect(Collectors.toList());
     }
@@ -175,6 +185,13 @@ public class BiddingSessionMapper {
                 .autoAcceptEnabled(session.isAutoAcceptEnabled())
                 .autoAcceptPrice(session.getAutoAcceptPrice())
                 .initialFare(session.getInitialFare())
+                .maxFare(session.getTripDetails().getFare().getMaxFare() != null ?
+                        BigDecimal.valueOf(session.getTripDetails().getFare().getMaxFare()) : null)
+                .minFare(session.getTripDetails().getFare().getMinFare() != null ?
+                        BigDecimal.valueOf(session.getTripDetails().getFare().getMinFare()) : null)
+                .increaseSteps(session.getTripDetails().getFare().getIncreaseSteps())
+                .decreaseSteps(session.getTripDetails().getFare().getDecreaseSteps())
+                .currency(session.getTripDetails().getFare().getCurrency())
                 .tripDetails(mapToTripDetailsDto(tripDetails))
                 .pickup(mapToLocationDto(tripDetails.getPickup()))
                 .destination(mapToLocationDto(tripDetails.getDestination()))
@@ -222,10 +239,26 @@ public class BiddingSessionMapper {
                         .fullName(driver.getFullName())
                         .mobileNumber(driver.getMobileNumber())
                         .rating(driver.getRating())
+                        .profilePicturePath(driver.getProfilePicturePath())
                         .currentLatitude(driver.getCurrentLatitude())
                         .currentLongitude(driver.getCurrentLongitude())
+                        .totalRide(driver.getTotalRide())
+                        .assignedVehicle(mapToDriverAssignedVehicle(driver))
                         .build())
                 .collect(Collectors.toList());
+    }
+
+    private BiddingSessionDetailsResponse.Vehicle mapToDriverAssignedVehicle(SessionParticipant driver) {
+        return BiddingSessionDetailsResponse.Vehicle.builder()
+                .serviceType(driver.getServiceType())
+                .serviceOption(driver.getServiceOption())
+                .name(driver.getName())
+                .model(driver.getModel())
+                .brand(driver.getBrand())
+                .year(driver.getYear())
+                .color(driver.getColor())
+                .numberPlate(driver.getNumberPlate())
+                .build();
     }
 
     public BiddingSessionDetailsResponse.BidDetails mapToBidDetailsDto(BidOffer bid, String fromParticipantName) {
@@ -238,6 +271,10 @@ public class BiddingSessionMapper {
                 .status(bid.getDriverStatus().name())
                 .fromParticipantName(fromParticipantName)
                 .createdAt(bid.getCreatedAt())
+                .distanceToPickUp(bid.getPickUpToDropOffDistance())
+                .timeToPickUp(bid.getTimeToPickUp())
+                .pickUpToDropOffDistance(bid.getPickUpToDropOffDistance())
+                .pickUpToDropOffTime(bid.getPickUpToDropOffTime())
                 .build();
     }
 
