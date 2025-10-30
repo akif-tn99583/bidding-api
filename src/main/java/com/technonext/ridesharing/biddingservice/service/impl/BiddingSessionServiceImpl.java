@@ -57,7 +57,6 @@ public class BiddingSessionServiceImpl implements BiddingSessionService {
     private final BiddingSessionMapper biddingSessionMapper;
     private final BidMapper bidMapper;
     private final ValidationService validationService;
-    private final DateTimeService dateTimeService;
     private final BiddingEventService biddingEventService;
 
     @Transactional
@@ -70,7 +69,7 @@ public class BiddingSessionServiceImpl implements BiddingSessionService {
         String sessionId = UUID.randomUUID().toString();
         TripDetails tripDetails = buildAndSaveTripDetails(request);
 
-        LocalDateTime sessionTimeoutAt = dateTimeService.calculateSessionTimeout(
+        LocalDateTime sessionTimeoutAt = DateTimeService.calculateSessionTimeout(
                 request.getBiddingConfig().getSessionTimeoutMinutes()
         );
 
@@ -114,7 +113,7 @@ public class BiddingSessionServiceImpl implements BiddingSessionService {
 
         session.setStatus(SessionStatus.CANCELLED);
         session.setCancellationReason(request.getCancellationReason());
-        session.setCompletedAt(dateTimeService.getCurrentDateTime());
+        session.setCompletedAt(DateTimeService.getCurrentDateTime());
         biddingSessionRepository.save(session);
 
         CancelBiddingSessionResponse response = biddingSessionMapper.mapToCancelResponse(
@@ -137,7 +136,7 @@ public class BiddingSessionServiceImpl implements BiddingSessionService {
         validationService.validateExtensionRequest(request.getAdditionalMinutes());
 
         LocalDateTime oldTimeout = session.getSessionTimeoutAt();
-        session.setSessionTimeoutAt(dateTimeService.extendTimeout(oldTimeout, request.getAdditionalMinutes()));
+        session.setSessionTimeoutAt(DateTimeService.extendTimeout(oldTimeout, request.getAdditionalMinutes()));
         biddingSessionRepository.save(session);
 
         ExtendBiddingSessionResponse response = biddingSessionMapper.mapToExtendResponse(
@@ -184,7 +183,7 @@ public class BiddingSessionServiceImpl implements BiddingSessionService {
         log.info("Ending session: {}", sessionId);
         BiddingSession session = findSessionById(sessionId);
         session.setStatus(SessionStatus.ENDED);
-        session.setCompletedAt(dateTimeService.getCurrentDateTime());
+        session.setCompletedAt(DateTimeService.getCurrentDateTime());
         biddingSessionRepository.save(session);
     }
 

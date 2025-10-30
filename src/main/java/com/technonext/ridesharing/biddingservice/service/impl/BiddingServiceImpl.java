@@ -42,7 +42,6 @@ public class BiddingServiceImpl implements BiddingService {
     private final BiddingSessionMapper biddingSessionMapper;
     private final BidMapper bidMapper;
     private final ValidationService validationService;
-    private final DateTimeService dateTimeService;
     private final BiddingEventService biddingEventService;
     private final BiddingSessionService biddingSessionService;
 
@@ -163,7 +162,7 @@ public class BiddingServiceImpl implements BiddingService {
             validationService.validateSessionIsActive(session, "complete");
 
             biddingSessionMapper.updateSessionForCompletion(
-                    session, bidOffer, dateTimeService.getCurrentDateTime()
+                    session, bidOffer, DateTimeService.getCurrentDateTime()
             );
             biddingSessionRepository.save(session);
 

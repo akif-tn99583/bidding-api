@@ -8,16 +8,19 @@ import com.technonext.ridesharing.biddingservice.model.dto.request.BiddingSessio
 import com.technonext.ridesharing.biddingservice.exception.BiddingException;
 import com.technonext.ridesharing.biddingservice.constant.status_dictionary.BiddingSessionStatusDictionary;
 import com.technonext.ridesharing.biddingservice.constant.status_dictionary.BiddingStatusDictionary;
+import com.technonext.ridesharing.biddingservice.service.util.DateTimeService;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
 @Log4j2
 public class ValidationService {
+
 
     public void validateBiddingSessionRequest(BiddingSessionRequest request) throws BiddingException {
         validateTripDetails(request.getTripDetails());
@@ -33,8 +36,17 @@ public class ValidationService {
             log.warn("Attempted to {} on inactive session: {} with status: {}",
                     operation, session.getSessionId(), session.getStatus());
             throw new BiddingException(
-                    String.format("Cannot %s session that is not active", operation),
+                    String.format("Cannot %s session that is %s", operation, session.getStatus()),
                     BiddingSessionStatusDictionary.SESSION_ALREADY_ENDED.getStatusCode()
+            );
+        }
+
+        if (DateTimeService.hasSessionTimedOut(session.getSessionTimeoutAt())) {
+            log.warn("Attempted to {} on expired session: {} (timeout: {})",
+                    operation, session.getSessionId(), session.getSessionTimeoutAt());
+            throw new BiddingException(
+                    String.format("Cannot %s session that has timed out", operation),
+                    BiddingSessionStatusDictionary.SESSION_EXPIRED.getStatusCode()
             );
         }
     }
