@@ -66,6 +66,11 @@ public class BiddingSessionServiceImpl implements BiddingSessionService {
 
         validationService.validateBiddingSessionRequest(request);
 
+        String passengerId = request.getUser().getParticipantId();
+        long activeSessionCount = biddingSessionRepository.countActiveSessionsByPassengerId(passengerId);
+
+        validationService.validateUserHasNoActiveSessions(passengerId, activeSessionCount);
+
         String sessionId = UUID.randomUUID().toString();
         TripDetails tripDetails = buildAndSaveTripDetails(request);
 
@@ -182,6 +187,7 @@ public class BiddingSessionServiceImpl implements BiddingSessionService {
     public void endSession(String sessionId) throws BiddingException {
         log.info("Ending session: {}", sessionId);
         BiddingSession session = findSessionById(sessionId);
+        validationService.validateSessionIsActive(session, "end");
         session.setStatus(SessionStatus.ENDED);
         session.setCompletedAt(DateTimeService.getCurrentDateTime());
         biddingSessionRepository.save(session);

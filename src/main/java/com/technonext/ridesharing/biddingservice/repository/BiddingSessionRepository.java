@@ -16,4 +16,10 @@ public interface BiddingSessionRepository extends JpaRepository<BiddingSession, 
             "AND bs.status <> 'ENDED' " +
             "AND CURRENT_TIMESTAMP <  bs.sessionTimeoutAt")
     List<BiddingSession> findActiveSessionsByDriverId(@Param("driverId") String driverId);
+
+    @Query("SELECT COUNT(bs) FROM BiddingSession bs " +
+            "WHERE bs.passengerId = :passengerId " +
+            "AND bs.status = 'ACTIVE' " +
+            "AND CURRENT_TIMESTAMP < bs.sessionTimeoutAt")
+    long countActiveSessionsByPassengerId(@Param("passengerId") String passengerId);
 }

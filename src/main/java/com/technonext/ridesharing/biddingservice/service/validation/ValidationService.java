@@ -31,6 +31,19 @@ public class ValidationService {
         validateLocations(request.getPickup(), request.getDestination());
     }
 
+    // In ValidationService
+    public void validateUserHasNoActiveSessions(String passengerId, long activeSessionCount)
+            throws BiddingException {
+        if (activeSessionCount > 0) {
+            log.warn("User {} attempted to create session while having {} active sessions",
+                    passengerId, activeSessionCount);
+            throw new BiddingException(
+                    "You already have an active bidding session. Please complete or cancel it before creating a new one.",
+                    BiddingSessionStatusDictionary.USER_HAS_ACTIVE_SESSION.getStatusCode()
+            );
+        }
+    }
+
     public void validateSessionIsActive(BiddingSession session, String operation) throws BiddingException {
         if (session.getStatus() != SessionStatus.ACTIVE) {
             log.warn("Attempted to {} on inactive session: {} with status: {}",
