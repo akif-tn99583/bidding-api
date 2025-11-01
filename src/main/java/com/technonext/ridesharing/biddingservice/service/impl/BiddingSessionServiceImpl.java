@@ -1,32 +1,21 @@
 package com.technonext.ridesharing.biddingservice.service.impl;
 
 import com.technonext.ridesharing.biddingservice.constant.status_dictionary.BiddingSessionStatusDictionary;
+import com.technonext.ridesharing.biddingservice.enums.SessionStatus;
 import com.technonext.ridesharing.biddingservice.exception.BiddingException;
 import com.technonext.ridesharing.biddingservice.model.dto.request.BiddingSessionRequest;
 import com.technonext.ridesharing.biddingservice.model.dto.request.CancelBiddingSessionRequest;
 import com.technonext.ridesharing.biddingservice.model.dto.request.ExtendBiddingSessionRequest;
-import com.technonext.ridesharing.biddingservice.model.dto.response.ActiveBidsResponse;
-import com.technonext.ridesharing.biddingservice.model.dto.response.BiddingSessionDetailsResponse;
-import com.technonext.ridesharing.biddingservice.model.dto.response.BiddingSessionResponse;
-import com.technonext.ridesharing.biddingservice.model.dto.response.CancelBiddingSessionResponse;
-import com.technonext.ridesharing.biddingservice.model.dto.response.ExtendBiddingSessionResponse;
+import com.technonext.ridesharing.biddingservice.model.dto.response.*;
 import com.technonext.ridesharing.biddingservice.model.entity.BidOffer;
 import com.technonext.ridesharing.biddingservice.model.entity.BiddingSession;
 import com.technonext.ridesharing.biddingservice.model.entity.SessionParticipant;
 import com.technonext.ridesharing.biddingservice.model.entity.TripDetails;
-import com.technonext.ridesharing.biddingservice.enums.SessionStatus;
-import com.technonext.ridesharing.biddingservice.repository.BidOfferRepository;
-import com.technonext.ridesharing.biddingservice.repository.BiddingConfigRepository;
-import com.technonext.ridesharing.biddingservice.repository.BiddingSessionRepository;
-import com.technonext.ridesharing.biddingservice.repository.FareDetailsRepository;
-import com.technonext.ridesharing.biddingservice.repository.ServiceDetailsRepository;
-import com.technonext.ridesharing.biddingservice.repository.SessionLocationRepository;
-import com.technonext.ridesharing.biddingservice.repository.SessionParticipantRepository;
-import com.technonext.ridesharing.biddingservice.repository.TripDetailsRepository;
-import com.technonext.ridesharing.biddingservice.service.BiddingEventService;
-import com.technonext.ridesharing.biddingservice.service.BiddingSessionService;
 import com.technonext.ridesharing.biddingservice.model.mapper.BidMapper;
 import com.technonext.ridesharing.biddingservice.model.mapper.BiddingSessionMapper;
+import com.technonext.ridesharing.biddingservice.repository.*;
+import com.technonext.ridesharing.biddingservice.service.BiddingEventService;
+import com.technonext.ridesharing.biddingservice.service.BiddingSessionService;
 import com.technonext.ridesharing.biddingservice.service.util.DateTimeService;
 import com.technonext.ridesharing.biddingservice.service.validation.ValidationService;
 import lombok.RequiredArgsConstructor;
@@ -38,7 +27,6 @@ import java.time.LocalDateTime;
 import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -187,7 +175,6 @@ public class BiddingSessionServiceImpl implements BiddingSessionService {
     public void endSession(String sessionId) throws BiddingException {
         log.info("Ending session: {}", sessionId);
         BiddingSession session = findSessionById(sessionId);
-        validationService.validateSessionIsActive(session, "end");
         session.setStatus(SessionStatus.ENDED);
         session.setCompletedAt(DateTimeService.getCurrentDateTime());
         biddingSessionRepository.save(session);
