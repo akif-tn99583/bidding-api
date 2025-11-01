@@ -10,11 +10,16 @@ import java.util.List;
 
 @Repository
 public interface BiddingSessionRepository extends JpaRepository<BiddingSession, String> {
-//    @Query("SELECT bs FROM BiddingSession bs JOIN bs.tripDetails.driverDetailsList drivers WHERE drivers.participantId = :driverId AND drivers.role = 'DRIVER' AND bs.status = 'ACTIVE'")
-    @Query("SELECT bs FROM BiddingSession bs JOIN bs.tripDetails.driverDetailsList drivers " +
-            "WHERE drivers.participantId = :driverId AND drivers.role = 'DRIVER' " +
+    //    @Query("SELECT bs FROM BiddingSession bs JOIN bs.tripDetails.driverDetailsList drivers WHERE drivers.participantId = :driverId AND drivers.role = 'DRIVER' AND bs.status = 'ACTIVE'")
+    @Query("SELECT bs FROM BiddingSession bs " +
+            "JOIN bs.tripDetails.driverDetailsList drivers " +
+            "LEFT JOIN BidOffer bo ON bo.biddingSession.sessionId = bs.sessionId " +
+            "                      AND bo.driverId = :driverId " +
+            "WHERE drivers.participantId = :driverId " +
+            "AND drivers.role = 'DRIVER' " +
             "AND bs.status <> 'ENDED' " +
-            "AND CURRENT_TIMESTAMP <  bs.sessionTimeoutAt")
+            "AND CURRENT_TIMESTAMP < bs.sessionTimeoutAt " +
+            "AND bo.driverStatus <> 'REJECT'")
     List<BiddingSession> findActiveSessionsByDriverId(@Param("driverId") String driverId);
 
     @Query("SELECT COUNT(bs) FROM BiddingSession bs " +

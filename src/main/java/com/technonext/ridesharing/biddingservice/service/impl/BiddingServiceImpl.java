@@ -82,7 +82,8 @@ public class BiddingServiceImpl implements BiddingService {
                 bidOffer, participantId, sessionCompleted, false
         );
 
-        publishBidActionEvents(session, bidOffer, participantRole, bidResponse, sessionCompleted);
+        publishBidActionEvents(session, bidOffer, ParticipantRole.USER, bidResponse, sessionCompleted);
+        publishBidActionEvents(session, bidOffer, ParticipantRole.DRIVER, bidResponse, sessionCompleted);
 
         if (sessionCompleted) {
             biddingSessionService.endSession(session.getSessionId());
