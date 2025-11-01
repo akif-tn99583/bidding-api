@@ -8,16 +8,19 @@ import com.technonext.ridesharing.biddingservice.model.dto.request.BiddingSessio
 import com.technonext.ridesharing.biddingservice.exception.BiddingException;
 import com.technonext.ridesharing.biddingservice.constant.status_dictionary.BiddingSessionStatusDictionary;
 import com.technonext.ridesharing.biddingservice.constant.status_dictionary.BiddingStatusDictionary;
+import com.technonext.ridesharing.biddingservice.service.util.DateTimeService;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
 @Log4j2
 public class ValidationService {
+
 
     public void validateBiddingSessionRequest(BiddingSessionRequest request) throws BiddingException {
         validateTripDetails(request.getTripDetails());
@@ -28,13 +31,35 @@ public class ValidationService {
         validateLocations(request.getPickup(), request.getDestination());
     }
 
+    // In ValidationService
+    public void validateUserHasNoActiveSessions(String passengerId, long activeSessionCount)
+            throws BiddingException {
+        if (activeSessionCount > 0) {
+            log.warn("User {} attempted to create session while having {} active sessions",
+                    passengerId, activeSessionCount);
+            throw new BiddingException(
+                    "You already have an active bidding session. Please complete or cancel it before creating a new one.",
+                    BiddingSessionStatusDictionary.USER_HAS_ACTIVE_SESSION.getStatusCode()
+            );
+        }
+    }
+
     public void validateSessionIsActive(BiddingSession session, String operation) throws BiddingException {
         if (session.getStatus() != SessionStatus.ACTIVE) {
             log.warn("Attempted to {} on inactive session: {} with status: {}",
                     operation, session.getSessionId(), session.getStatus());
             throw new BiddingException(
-                    String.format("Cannot %s session that is not active", operation),
+                    String.format("Cannot %s session that is %s", operation, session.getStatus()),
                     BiddingSessionStatusDictionary.SESSION_ALREADY_ENDED.getStatusCode()
+            );
+        }
+
+        if (DateTimeService.hasSessionTimedOut(session.getSessionTimeoutAt())) {
+            log.warn("Attempted to {} on expired session: {} (timeout: {})",
+                    operation, session.getSessionId(), session.getSessionTimeoutAt());
+            throw new BiddingException(
+                    String.format("Cannot %s session that has timed out", operation),
+                    BiddingSessionStatusDictionary.SESSION_EXPIRED.getStatusCode()
             );
         }
     }
