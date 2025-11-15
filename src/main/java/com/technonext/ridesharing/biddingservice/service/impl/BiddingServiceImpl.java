@@ -49,7 +49,7 @@ public class BiddingServiceImpl implements BiddingService {
     public List<ActiveBidsResponse> getActiveBids(String participantId) {
         log.info("Getting active bids for driver: {}", participantId);
         List<BiddingSession> activeSessions = biddingSessionRepository
-                .findActiveSessionsByDriverId(participantId);
+                .findActiveSessionsByDriverId(participantId, DateTimeService.getCurrentDateTime());
         return Collections.singletonList(bidMapper.buildActiveBidsResponse(activeSessions, participantId));
     }
 

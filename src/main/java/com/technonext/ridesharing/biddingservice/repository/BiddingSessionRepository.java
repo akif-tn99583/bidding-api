@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Repository
@@ -14,8 +15,8 @@ public interface BiddingSessionRepository extends JpaRepository<BiddingSession, 
     @Query("SELECT bs FROM BiddingSession bs JOIN bs.tripDetails.driverDetailsList drivers " +
             "WHERE drivers.participantId = :driverId AND drivers.role = 'DRIVER' " +
             "AND (bs.status = 'ACTIVE' OR bs.status = 'COMPLETED') " +
-            "AND CURRENT_TIMESTAMP <  bs.sessionTimeoutAt")
-    List<BiddingSession> findActiveSessionsByDriverId(@Param("driverId") String driverId);
+            "AND :currentTime <  bs.sessionTimeoutAt")
+    List<BiddingSession> findActiveSessionsByDriverId(@Param("driverId") String driverId, LocalDateTime currentTime);
 
     @Query("SELECT COUNT(bs) FROM BiddingSession bs " +
             "WHERE bs.passengerId = :passengerId " +
