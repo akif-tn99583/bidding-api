@@ -8,21 +8,32 @@ spring:
       key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
       value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
       auto-offset-reset: earliest
+      enable-auto-commit: false
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
       value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      acks: all
     properties:
       spring.json.trusted.packages: "*"
+      enable.idempotence: true
+  threads:
+    virtual:
+      enabled: true
 
   datasource:
     url: jdbc:postgresql://${SPRING_POSTGRES_HOST:localhost}:${SPRING_POSTGRES_PORT:5432}/${SPRING_POSTGRES_DB:biddingservice}
     username: ${SPRING_POSTGRES_USER:postgres}
     password: ${SPRING_POSTGRES_PASSWORD:sql}
     hikari:
-      minimum-idle: 10
-      maximum-pool-size: 30
-      idle-timeout: 30000
-      pool-name: HikariPool-biddingservice
+      # Connection Pool Sizing
+      maximum-pool-size: ${HIKARI_MAXIMUM_POOL_SIZE:10}
+
+      # Connection Lifecycle
+      max-lifetime: ${HIKARI_MAX_LIFETIME:1800000}        # 30 minutes
+      connection-timeout: ${HIKARI_CONNECTION_TIMEOUT:30000}  # 30 seconds
+
+      # Leak Detection
+      leak-detection-threshold: ${HIKARI_LEAK_DETECTION_THRESHOLD:60000}  # 60 seconds
 
   jpa:
     hibernate:
@@ -38,6 +49,9 @@ spring:
       port: ${SPRING_REDIS_PORT:6379}
       password: ${SPRING_REDIS_PASSWORD:}
       connect-timeout: 2s
+      timeout: 3s
+      lettuce:
+        shutdown-timeout: 200ms
   flyway:
     url: jdbc:postgresql://${SPRING_POSTGRES_HOST:localhost}:${SPRING_POSTGRES_PORT:5432}/${SPRING_POSTGRES_DB:biddingservice}
     user: ${SPRING_POSTGRES_USER:postgres}
@@ -117,3 +131,8 @@ logging:
     com.zaxxer.hikari.HikariConfig: INFO
   pattern:
     level: '%5p [${spring.application.name:},%X{traceId:-},%X{spanId:-}]'
+
+app:
+  name:
+    user: PortYou
+    driver: PortYou Driver
