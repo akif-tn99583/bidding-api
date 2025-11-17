@@ -84,21 +84,6 @@ public class GlobalExceptionHandler {
         );
     }
 
-    // RedisErrorException
-    @ExceptionHandler(RedisErrorException.class)
-    public ResponseEntity<ApiResponse<Object>> handleRedisErrorException(
-            RedisErrorException ex, HttpServletRequest request) {
-
-        return buildErrorResponse(
-                HttpStatus.SERVICE_UNAVAILABLE,
-                GlobalErrorStatusDictionary.REDIS_ERROR.getMessage(),
-                GlobalErrorStatusDictionary.REDIS_ERROR.getStatusCode(),
-                request.getRequestURI(),
-                null,
-                null
-        );
-    }
-
     // DataAccessException
     @ExceptionHandler(org.springframework.dao.DataAccessException.class)
     public ResponseEntity<ApiResponse<Object>> handleDataAccessException(

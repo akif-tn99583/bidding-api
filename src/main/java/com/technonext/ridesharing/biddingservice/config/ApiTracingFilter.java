@@ -58,7 +58,7 @@ public class ApiTracingFilter extends OncePerRequestFilter {
     protected void doFilterInternal(HttpServletRequest request,
                                     HttpServletResponse response,
                                     FilterChain filterChain)
-        throws ServletException, IOException {
+            throws ServletException, IOException {
 
         ContentCachingRequestWrapper requestWrapper = new ContentCachingRequestWrapper(request);
         ContentCachingResponseWrapper responseWrapper = new ContentCachingResponseWrapper(response);
@@ -74,7 +74,10 @@ public class ApiTracingFilter extends OncePerRequestFilter {
         ThreadContext.put(REQUEST_ID, requestId);
 
         try {
-            logApiStart(requestWrapper, traceId, spanId);
+            // reuse your existing masking + filtering
+            String maskedRequestBody = getRequestBody(requestWrapper);
+
+            logApiStart(requestWrapper, traceId, spanId, maskedRequestBody);
 
             long startTime = System.currentTimeMillis();
             filterChain.doFilter(requestWrapper, responseWrapper);
@@ -88,18 +91,29 @@ public class ApiTracingFilter extends OncePerRequestFilter {
         }
     }
 
-    private void logApiStart(ContentCachingRequestWrapper request, String traceId, String spanId) {
-        String params = getQueryParams(request);
 
-        log.info("🚀 {} {}{} | trace={} span={} req={}",
-            request.getMethod(),
-            request.getRequestURI(),
-            params,
-            traceId,
-            spanId,
-                ThreadContext.get(REQUEST_ID)
+    private void logApiStart(ContentCachingRequestWrapper request,
+                             String traceId,
+                             String spanId,
+                             String requestBody) {
+
+        String params = getQueryParams(request);
+        String safeBody = (requestBody == null || requestBody.isBlank())
+                ? "[EMPTY]"
+                : truncate(requestBody, 300);
+
+        log.info("🚀 {} {}{} | trace={} span={} req={} | reqBody={}",
+                request.getMethod(),
+                request.getRequestURI(),
+                params,
+                traceId,
+                spanId,
+                ThreadContext.get(REQUEST_ID),
+                safeBody
         );
     }
+
+
 
     private String getQueryParams(HttpServletRequest request) {
         String queryString = request.getQueryString();
