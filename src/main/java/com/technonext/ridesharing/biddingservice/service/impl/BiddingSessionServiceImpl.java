@@ -371,7 +371,7 @@ public class BiddingSessionServiceImpl implements BiddingSessionService {
         return driverIds.stream()
                 .map(driverId -> {
                     List<BiddingSession> activeSessions = biddingSessionRepository
-                            .findActiveSessionsByDriverId(driverId);
+                            .findActiveSessionsByDriverId(driverId, DateTimeService.getCurrentDateTime());
                     return bidMapper.buildActiveBidsResponse(activeSessions, driverId);
                 })
                 .toList();

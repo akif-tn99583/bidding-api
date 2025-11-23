@@ -1,154 +1,23 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Configuration status="WARN" monitorInterval="60">
+    <!-- Read app name from Spring -->
+    <SpringProperty scope="context" name="appName" source="spring.application.name"/>
+
     <Properties>
-        <!-- Define your service name and version -->
-        <Property name="serviceName">ride-share-bidding-service</Property>
-        <Property name="serviceVersion">0.0.1-SNAPSHOT</Property>
-        <Property name="logPattern">%d{yyyy-MM-dd HH:mm:ss.SSS} [%t] %-5level [${serviceName}] %logger{36} - %msg%n</Property>
+        <!-- Your console pattern with trace/span/request ids -->
+        <Property name="logPattern">
+            %d{yyyy-MM-dd HH:mm:ss.SSS} [%t] %-5level [${appName:-ride-share-bidding-service}] [%X{traceId:-}/%X{spanId:-} req=%X{requestId:-}] %logger{36} - %msg%n
+        </Property>
     </Properties>
 
     <Appenders>
-        <!-- Console Output for Development -->
         <Console name="Console" target="SYSTEM_OUT">
             <PatternLayout pattern="${logPattern}"/>
         </Console>
     </Appenders>
 
     <Loggers>
-        <!-- Your bidding Service Application Logs -->
-        <Logger name="com.technonext.ridesharing.biddingservice" level="DEBUG" additivity="false">
-            <AppenderRef ref="Console"/>
-        </Logger>
-
-        <!-- Other parts of your ride-sharing system -->
-        <Logger name="com.technonext.ridesharing" level="INFO" additivity="false">
-            <AppenderRef ref="Console"/>
-        </Logger>
-
-        <!-- DETAILED STARTUP LOGGING -->
-        <!-- Spring Boot startup details -->
-        <Logger name="org.springframework.boot" level="INFO" additivity="false">
-            <AppenderRef ref="Console"/>
-        </Logger>
-
-        <!-- Spring Context startup (bean creation, autowiring) -->
-        <Logger name="org.springframework.context" level="INFO" additivity="false">
-            <AppenderRef ref="Console"/>
-        </Logger>
-
-        <!-- Database connection and schema validation -->
-        <Logger name="org.springframework.orm.jpa" level="INFO" additivity="false">
-            <AppenderRef ref="Console"/>
-        </Logger>
-
-        <!-- Flyway migrations -->
-        <Logger name="org.flywaydb" level="INFO" additivity="false">
-            <AppenderRef ref="Console"/>
-        </Logger>
-
-        <!-- Security configuration loading -->
-        <Logger name="org.springframework.security" level="INFO" additivity="false">
-            <AppenderRef ref="Console"/>
-        </Logger>
-
-        <!-- Web server startup (Tomcat) -->
-        <Logger name="org.springframework.boot.web.embedded.tomcat" level="INFO" additivity="false">
-            <AppenderRef ref="Console"/>
-        </Logger>
-
-        <!-- Actuator endpoints registration -->
-        <Logger name="org.springframework.boot.actuate" level="INFO" additivity="false">
-            <AppenderRef ref="Console"/>
-        </Logger>
-
-        <!-- gRPC server startup -->
-        <Logger name="net.devh.boot.grpc" level="INFO" additivity="false">
-            <AppenderRef ref="Console"/>
-        </Logger>
-
-        <!-- Kafka consumer/producer initialization -->
-        <Logger name="org.springframework.kafka" level="INFO" additivity="false">
-            <AppenderRef ref="Console"/>
-        </Logger>
-
-        <!-- Redis connection -->
-        <Logger name="org.springframework.data.redis" level="INFO" additivity="false">
-            <AppenderRef ref="Console"/>
-        </Logger>
-
-        <!-- Cassandra cluster connection -->
-        <Logger name="com.datastax.oss.driver.internal.core.DefaultMavenCoordinates" level="INFO" additivity="false">
-            <AppenderRef ref="Console"/>
-        </Logger>
-
-        <!-- Firebase initialization -->
-        <Logger name="com.google.firebase" level="INFO" additivity="false">
-            <AppenderRef ref="Console"/>
-        </Logger>
-
-        <!-- OpenFeign clients registration -->
-        <Logger name="org.springframework.cloud.openfeign" level="INFO" additivity="false">
-            <AppenderRef ref="Console"/>
-        </Logger>
-
-        <!-- Reduce noise from Netty but keep startup info -->
-        <Logger name="io.grpc.netty" level="INFO" additivity="false">
-            <AppenderRef ref="Console"/>
-        </Logger>
-
-        <!-- Spring Framework - Important for debugging auth, security, etc. -->
-        <Logger name="org.springframework.web" level="INFO" additivity="false">
-            <AppenderRef ref="Console"/>
-        </Logger>
-
-        <!-- Database/JPA - Critical for ride-sharing (bidding data, trips, etc.) -->
-        <Logger name="org.hibernate.SQL" level="DEBUG" additivity="false">
-            <AppenderRef ref="Console"/>
-        </Logger>
-
-        <Logger name="org.hibernate.type.descriptor.sql.BasicBinder" level="TRACE" additivity="false">
-            <AppenderRef ref="Console"/>
-        </Logger>
-
-        <!-- gRPC - Important for microservice communication -->
-        <Logger name="io.grpc" level="INFO" additivity="false">
-            <AppenderRef ref="Console"/>
-        </Logger>
-
-        <!-- Kafka - Reduce connection noise, keep only important logs -->
-        <Logger name="org.apache.kafka.clients.NetworkClient" level="ERROR" additivity="false">
-            <AppenderRef ref="Console"/>
-        </Logger>
-
-        <Logger name="org.apache.kafka.clients" level="WARN" additivity="false">
-            <AppenderRef ref="Console"/>
-        </Logger>
-
-        <Logger name="org.apache.kafka" level="INFO" additivity="false">
-            <AppenderRef ref="Console"/>
-        </Logger>
-
-        <!-- Redis - Important for caching bidding sessions, locations -->
-        <Logger name="org.springframework.data.redis" level="INFO" additivity="false">
-            <AppenderRef ref="Console"/>
-        </Logger>
-
-        <!-- Cassandra - If used for time-series data (trip history, locations) -->
-        <Logger name="com.datastax.oss.driver" level="WARN" additivity="false">
-            <AppenderRef ref="Console"/>
-        </Logger>
-
-        <!-- Firebase - For push biddings, real-time updates -->
-        <Logger name="com.google.firebase" level="INFO" additivity="false">
-            <AppenderRef ref="Console"/>
-        </Logger>
-
-        <!-- OpenFeign - For external API calls -->
-        <Logger name="feign" level="DEBUG" additivity="false">
-            <AppenderRef ref="Console"/>
-        </Logger>
-
-        <!-- Root logger -->
+        <!-- Keep logger levels mostly in YAML so profiles can override them easily -->
         <Root level="INFO">
             <AppenderRef ref="Console"/>
         </Root>

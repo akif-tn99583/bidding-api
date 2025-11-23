@@ -8,21 +8,32 @@ spring:
       key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
       value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
       auto-offset-reset: earliest
+      enable-auto-commit: true
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
       value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      acks: all
     properties:
       spring.json.trusted.packages: "*"
+      enable.idempotence: true
+  threads:
+    virtual:
+      enabled: true
 
   datasource:
     url: jdbc:postgresql://${SPRING_POSTGRES_HOST:localhost}:${SPRING_POSTGRES_PORT:5432}/${SPRING_POSTGRES_DB:biddingservice}
     username: ${SPRING_POSTGRES_USER:postgres}
     password: ${SPRING_POSTGRES_PASSWORD:sql}
     hikari:
-      minimum-idle: 10
-      maximum-pool-size: 30
-      idle-timeout: 30000
-      pool-name: HikariPool-biddingservice
+      # Connection Pool Sizing
+      maximum-pool-size: ${HIKARI_MAXIMUM_POOL_SIZE:10}
+
+      # Connection Lifecycle
+      max-lifetime: ${HIKARI_MAX_LIFETIME:1800000}        # 30 minutes
+      connection-timeout: ${HIKARI_CONNECTION_TIMEOUT:30000}  # 30 seconds
+
+      # Leak Detection
+      leak-detection-threshold: ${HIKARI_LEAK_DETECTION_THRESHOLD:60000}  # 60 seconds
 
   jpa:
     hibernate:
@@ -32,20 +43,13 @@ spring:
         dialect: org.hibernate.dialect.PostgreSQLDialect
         format_sql: true
     show-sql: false
-  data:
-    redis:
-      host: ${SPRING_REDIS_HOST:localhost}
-      port: ${SPRING_REDIS_PORT:6379}
-      password: ${SPRING_REDIS_PASSWORD:}
-      connect-timeout: 2s
+
   flyway:
-    url: jdbc:postgresql://${SPRING_POSTGRES_HOST:localhost}:${SPRING_POSTGRES_PORT:5432}/${SPRING_POSTGRES_DB:biddingservice}
-    user: ${SPRING_POSTGRES_USER:postgres}
-    password: ${SPRING_POSTGRES_PASSWORD:sql}
     baseline-on-migrate: true
     locations: classpath:db/migration
     repair-on-migrate: true
     out-of-order: true
+    validate-on-migrate: true
 
   jackson:
     property-naming-strategy: SNAKE_CASE
@@ -104,16 +108,38 @@ springdoc:
 logging:
   level:
     root: INFO
+    # your app
     com.technonext: INFO
-    org.hibernate.SQL: INFO
-    org.springframework.jdbc.core.JdbcTemplate: INFO
-    io.grpc: INFO
-    net.devh.boot.grpc.client: DEBUG
-    org.apache.kafka.clients.NetworkClient: ERROR
+    com.technonext.ridesharing.biddingservice: INFO
+
+    # frameworks quiet by default
+    org.springframework: WARN
+    org.springframework.web: WARN
+    org.springframework.context: WARN
+    org.springframework.security: WARN
+
+    # JDBC & JPA & Hibernate
+    org.springframework.jdbc: WARN
+    org.springframework.jdbc.core.JdbcTemplate: WARN
+    org.springframework.jdbc.datasource.DataSourceUtils: OFF
+    org.springframework.orm.jpa: WARN
+    org.hibernate: WARN
+    org.hibernate.SQL: WARN
+    org.hibernate.type.descriptor.sql.BasicBinder: OFF
+
+    # Infra
+    io.grpc: WARN
+    net.devh.boot.grpc: WARN
+    org.springframework.kafka: WARN
+    org.apache.kafka: WARN
     org.apache.kafka.clients: ERROR
-    io.micrometer.tracing: INFO
-    io.opentelemetry: WARN
-    com.zaxxer.hikari: INFO              # Enable HikariCP logging
-    com.zaxxer.hikari.HikariConfig: INFO
-  pattern:
-    level: '%5p [${spring.application.name:},%X{traceId:-},%X{spanId:-}]'
+    org.apache.kafka.clients.NetworkClient: ERROR
+    org.springframework.data.redis: WARN
+    com.datastax.oss.driver: WARN
+    feign: WARN
+#    io.opentelemetry.exporter.internal.http.HttpExporter: OFF
+
+app:
+  name:
+    user: PortYou
+    driver: PortYou Driver
