@@ -24,6 +24,7 @@ public class SessionLocation extends AuditableEntity {
     private String source;
     private String accuracy;
     private String placeId;
+    private Integer stoppageOrder;
 
     // Read-only reference to TripDetails
     @ManyToOne(fetch = FetchType.LAZY)

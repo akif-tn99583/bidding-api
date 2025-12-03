@@ -201,6 +201,7 @@ public class BiddingSessionServiceImpl implements BiddingSessionService {
         sessionLocationRepository.save(tripDetails.getDestination());
         sessionParticipantRepository.save(tripDetails.getUserDetails());
         sessionParticipantRepository.saveAll(tripDetails.getDriverDetailsList());
+        sessionLocationRepository.saveAll(tripDetails.getStoppages());
 
         return tripDetailsRepository.save(tripDetails);
     }

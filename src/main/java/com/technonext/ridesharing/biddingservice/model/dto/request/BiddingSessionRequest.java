@@ -129,6 +129,7 @@ public class BiddingSessionRequest {
         private String source;
         private String accuracy;
         private String placeId;
+        private Integer stoppageOrder;
     }
 
     @Data

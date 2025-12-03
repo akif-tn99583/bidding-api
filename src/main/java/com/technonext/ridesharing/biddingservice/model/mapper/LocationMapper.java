@@ -5,6 +5,7 @@ import com.technonext.ridesharing.biddingservice.model.dto.request.BiddingSessio
 import com.technonext.ridesharing.biddingservice.model.dto.response.ActiveBidsResponse;
 import org.springframework.stereotype.Component;
 
+import java.util.List;
 import java.util.UUID;
 
 @Component
@@ -28,6 +29,13 @@ public class LocationMapper {
                 .latitude(location.getLatitude())
                 .longitude(location.getLongitude())
                 .address(location.getAddress())
+                .stoppageOrder(location.getStoppageOrder())
                 .build();
+    }
+
+    public List<ActiveBidsResponse.Location> mapToActiveBidsLocations(List<SessionLocation> stoppages) {
+        return stoppages.stream()
+                .map(this::mapToActiveBidsLocation)
+                .toList();
     }
 }

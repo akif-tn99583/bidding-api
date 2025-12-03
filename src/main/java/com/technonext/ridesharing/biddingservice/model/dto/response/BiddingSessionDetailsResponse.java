@@ -32,6 +32,7 @@ public class BiddingSessionDetailsResponse {
     private TripDetails tripDetails;
     private Location pickup;
     private Location destination;
+    private List<Location> stoppages;
     private User user;
     private List<Driver> drivers;
     private List<BidDetails> bids;
@@ -63,6 +64,7 @@ public class BiddingSessionDetailsResponse {
         private Double latitude;
         private Double longitude;
         private String address;
+        private Integer stoppageOrder;
     }
 
     @Data
