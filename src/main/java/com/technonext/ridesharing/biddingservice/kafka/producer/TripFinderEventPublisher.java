@@ -37,6 +37,11 @@ public class TripFinderEventPublisher {
         log.debug("Published DriversAdded event");
     }
 
+    public void publishDriversRemoved(DriversRemovedEvent event) {
+        sendMessage(KafkaTopics.BIDDING_SESSION_EVENTS, event);
+        log.debug("Published DriversRemoved event for session: {}", event.getSessionId());
+    }
+
     public void publishSessionCompleted(SessionCompletedEvent event) {
         sendMessage(KafkaTopics.BIDDING_SESSION_EVENTS, event);
         log.debug("Published SessionCompleted event");

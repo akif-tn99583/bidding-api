@@ -14,13 +14,11 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
 @Log4j2
 public class ValidationService {
-
 
     public void validateBiddingSessionRequest(BiddingSessionRequest request) throws BiddingException {
         validateTripDetails(request.getTripDetails());
@@ -31,7 +29,6 @@ public class ValidationService {
         validateLocations(request.getPickup(), request.getDestination());
     }
 
-    // In ValidationService
     public void validateUserHasNoActiveSessions(String passengerId, long activeSessionCount)
             throws BiddingException {
         if (activeSessionCount > 0) {
@@ -60,6 +57,17 @@ public class ValidationService {
             throw new BiddingException(
                     String.format("Cannot %s session that has timed out", operation),
                     BiddingSessionStatusDictionary.SESSION_EXPIRED.getStatusCode()
+            );
+        }
+    }
+
+    public void validateBidIsActive(BidOffer bidOffer) throws BiddingException {
+        if (!"ACTIVE".equals(bidOffer.getLifecycleStatus())) {
+            log.warn("Attempted to act on inactive bid: {} with lifecycle status: {}",
+                    bidOffer.getBidId(), bidOffer.getLifecycleStatus());
+            throw new BiddingException(
+                    "This bid is no longer available. The driver may have been matched with another passenger.",
+                    BiddingStatusDictionary.BID_NOT_AVAILABLE.getStatusCode()
             );
         }
     }
