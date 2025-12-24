@@ -61,6 +61,7 @@ public class ActiveBidsResponse {
     public static class User {
         private String participantId;
         private String fullName;
+        private String mobileNumber;
         private Double rating;
         private String profilePicturePath;
     }

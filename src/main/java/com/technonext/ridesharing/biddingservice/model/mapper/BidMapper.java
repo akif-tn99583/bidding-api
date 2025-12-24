@@ -118,6 +118,7 @@ public class BidMapper {
                 .participantId(userDetails.getParticipantId())
                 .fullName(userDetails.getFullName())
                 .rating(userDetails.getRating())
+                .mobileNumber(userDetails.getMobileNumber())
                 .profilePicturePath(userDetails.getProfilePicturePath())
                 .build();
     }
