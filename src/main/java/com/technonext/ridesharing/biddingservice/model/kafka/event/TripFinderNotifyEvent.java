@@ -20,6 +20,8 @@ public class TripFinderNotifyEvent {
     private String acceptedDriverId;
     @JsonProperty("trip_request_id")
     private String tripRequestId;
+    @JsonProperty("final_agreed_fare")
+    private Double finalAgreedFare;
     @JsonProperty("status")
     private String status;
 }

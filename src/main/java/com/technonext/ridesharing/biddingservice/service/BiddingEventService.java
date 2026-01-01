@@ -244,6 +244,7 @@ public class BiddingEventService {
     }
 
     public void publishBidActionEventsForDriverInitiated(String sessionId, String bidId, String driverId,
+                                                         BigDecimal finalAgreedFare,
                                                          BidResponse bidResponse, String passengerId,
                                                          BiddingSessionDetailsResponse passengerDetails) {
         try {
@@ -254,6 +255,7 @@ public class BiddingEventService {
                     .acceptedDriverId(null)
                     .tripRequestId(passengerDetails.getTripDetails().getClientTripRequestId())
                     .status(BidStatus.ACCEPT.name().toLowerCase())
+                    .finalAgreedFare(null)
                     .build();
             tripFinderEventPublisher.publishBidActivity(tripFinderNotifyEvent);
 
@@ -274,6 +276,7 @@ public class BiddingEventService {
     }
 
     public void publishBidActionEventsForPassengerInitiated(String sessionId, String bidId, String passengerId,
+                                                            BigDecimal finalAgreedFare,
                                                             BidResponse bidResponse, String driverId,
                                                             ActiveBidsResponse driverActiveBids, String tripRequestId) {
         try {
@@ -284,6 +287,7 @@ public class BiddingEventService {
                     .acceptedDriverId(bidResponse.getToParticipantId())
                     .tripRequestId(tripRequestId)
                     .status(bidResponse.getStatus().toLowerCase())
+                    .finalAgreedFare(finalAgreedFare.doubleValue())
                     .build();
             tripFinderEventPublisher.publishBidActivity(tripFinderNotifyEvent);
 

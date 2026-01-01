@@ -196,6 +196,7 @@ public class BiddingServiceImpl implements BiddingService {
                     session.getSessionId(),
                     bidOffer.getBidId(),
                     bidOffer.getDriverId(),
+                    session.getFinalAgreedFare(),
                     bidResponse,
                     passengerId,
                     passengerDetails
@@ -207,6 +208,7 @@ public class BiddingServiceImpl implements BiddingService {
                     session.getSessionId(),
                     bidOffer.getBidId(),
                     passengerId,
+                    session.getFinalAgreedFare(),
                     bidResponse,
                     driverId,
                     driverActiveBids,
