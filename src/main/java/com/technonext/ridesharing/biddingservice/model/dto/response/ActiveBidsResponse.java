@@ -36,6 +36,7 @@ public class ActiveBidsResponse {
 
         private Location pickup;
         private Location destination;
+        private List<Location> stoppages;
         private User user;
         private CurrentBid currentBid;
         private boolean autoAcceptEnabled;
@@ -50,6 +51,7 @@ public class ActiveBidsResponse {
         private Double latitude;
         private Double longitude;
         private String address;
+        private Integer stoppageOrder;
     }
 
     @Data
@@ -59,6 +61,7 @@ public class ActiveBidsResponse {
     public static class User {
         private String participantId;
         private String fullName;
+        private String mobileNumber;
         private Double rating;
         private String profilePicturePath;
     }

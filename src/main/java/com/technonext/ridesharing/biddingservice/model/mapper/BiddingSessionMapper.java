@@ -109,6 +109,12 @@ public class BiddingSessionMapper {
                 .collect(Collectors.toList());
     }
 
+    public List<SessionLocation> buildStoppages(BiddingSessionRequest request) {
+        return request.getStoppages() != null ? request.getStoppages().stream()
+                .map(this::buildLocation)
+                .collect(Collectors.toList()) : null;
+    }
+
     public TripDetails buildTripDetails(BiddingSessionRequest request) {
         BiddingConfig biddingConfig = buildBiddingConfig(request);
         ServiceDetails serviceDetails = buildServiceDetails(request);
@@ -117,6 +123,7 @@ public class BiddingSessionMapper {
         SessionLocation destination = buildDestinationLocation(request);
         SessionParticipant userParticipant = buildUserParticipant(request);
         List<SessionParticipant> driverParticipants = buildDriverParticipants(request);
+        List<SessionLocation> stoppages = buildStoppages(request);
 
         return TripDetails.builder()
                 .id(UUID.randomUUID().toString())
@@ -135,6 +142,7 @@ public class BiddingSessionMapper {
                 .destination(destination)
                 .userDetails(userParticipant)
                 .driverDetailsList(driverParticipants)
+                .stoppages(stoppages)
                 .build();
     }
 
@@ -195,6 +203,7 @@ public class BiddingSessionMapper {
                 .tripDetails(mapToTripDetailsDto(tripDetails))
                 .pickup(mapToLocationDto(tripDetails.getPickup()))
                 .destination(mapToLocationDto(tripDetails.getDestination()))
+                .stoppages(mapToStoppages(tripDetails.getStoppages()))
                 .user(mapToUserDto(tripDetails.getUserDetails()))
                 .drivers(driverDetails)
                 .bids(allBids)
@@ -202,6 +211,12 @@ public class BiddingSessionMapper {
                 .finalAgreedFare(session.getFinalAgreedFare())
                 .selectionMethod(session.getSelectionMethod() != null ? session.getSelectionMethod().name() : null)
                 .build();
+    }
+
+    private List<BiddingSessionDetailsResponse.Location> mapToStoppages(List<SessionLocation> stoppages) {
+        return stoppages.stream()
+                .map(this::mapToLocationDto)
+                .collect(Collectors.toList());
     }
 
     public BiddingSessionDetailsResponse.TripDetails mapToTripDetailsDto(TripDetails tripDetails) {
@@ -220,6 +235,7 @@ public class BiddingSessionMapper {
                 .latitude(location.getLatitude())
                 .longitude(location.getLongitude())
                 .address(location.getAddress())
+                .stoppageOrder(location.getStoppageOrder())
                 .build();
     }
 
@@ -288,6 +304,7 @@ public class BiddingSessionMapper {
                 .source(locationDto.getSource())
                 .accuracy(locationDto.getAccuracy())
                 .placeId(locationDto.getPlaceId())
+                .stoppageOrder(locationDto.getStoppageOrder())
                 .build();
     }
 

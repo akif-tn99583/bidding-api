@@ -91,6 +91,7 @@ public class BidMapper {
                 .currency(session.getTripDetails().getFare().getCurrency())
                 .pickup(locationMapper.mapToActiveBidsLocation(session.getTripDetails().getPickup()))
                 .destination(locationMapper.mapToActiveBidsLocation(session.getTripDetails().getDestination()))
+                .stoppages(locationMapper.mapToActiveBidsLocations(session.getTripDetails().getStoppages()))
                 .user(buildActiveBidsUser(session.getTripDetails().getUserDetails()))
                 .currentBid(currentBid)
                 .autoAcceptEnabled(session.isAutoAcceptEnabled())
@@ -117,6 +118,7 @@ public class BidMapper {
                 .participantId(userDetails.getParticipantId())
                 .fullName(userDetails.getFullName())
                 .rating(userDetails.getRating())
+                .mobileNumber(userDetails.getMobileNumber())
                 .profilePicturePath(userDetails.getProfilePicturePath())
                 .build();
     }
