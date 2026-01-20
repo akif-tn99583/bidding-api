@@ -1,13 +1,11 @@
 package com.technonext.ridesharing.biddingservice.service;
 
+import com.technonext.ridesharing.biddingservice.enums.ParticipantRole;
 import com.technonext.ridesharing.biddingservice.kafka.producer.TripFinderEventPublisher;
 import com.technonext.ridesharing.biddingservice.kafka.producer.WebSocketEventPublisher;
 import com.technonext.ridesharing.biddingservice.model.dto.response.*;
-import com.technonext.ridesharing.biddingservice.enums.BidStatus;
-import com.technonext.ridesharing.biddingservice.enums.ParticipantRole;
 import com.technonext.ridesharing.biddingservice.model.kafka.event.*;
 import lombok.RequiredArgsConstructor;
-
 import lombok.extern.log4j.Log4j2;
 import org.springframework.stereotype.Service;
 
@@ -254,7 +252,7 @@ public class BiddingEventService {
                     .participantType(ParticipantRole.DRIVER.name().toLowerCase())
                     .acceptedDriverId(null)
                     .tripRequestId(passengerDetails.getTripDetails().getClientTripRequestId())
-                    .status(BidStatus.ACCEPT.name().toLowerCase())
+                    .status(bidResponse.getStatus().toLowerCase())
                     .finalAgreedFare(null)
                     .build();
             tripFinderEventPublisher.publishBidActivity(tripFinderNotifyEvent);
