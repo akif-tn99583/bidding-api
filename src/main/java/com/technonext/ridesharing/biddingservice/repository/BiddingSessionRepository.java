@@ -20,6 +20,7 @@ public interface BiddingSessionRepository extends JpaRepository<BiddingSession, 
             "AND (bs.status = 'ACTIVE' OR bs.status = 'COMPLETED') " +
             "AND :currentTime < bs.sessionTimeoutAt " +
             "AND (b.lifecycleStatus = 'ACTIVE' OR b.lifecycleStatus IS NULL) " +
+            "AND (b.driverStatus != 'REJECT' OR b.driverStatus IS NULL) " +
             "AND (b.driverTimeoutAt IS NULL OR b.driverTimeoutAt > :currentTime)")
     List<BiddingSession> findActiveSessionsByDriverId(@Param("driverId") String driverId, @Param("currentTime") LocalDateTime currentTime);
 
