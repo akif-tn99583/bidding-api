@@ -304,4 +304,32 @@ public class BiddingEventService {
             log.warn("Failed to publish passenger-initiated bid action events for bid: {}", bidId, e);
         }
     }
+
+    public void publishDriversRemovedEvents(String sessionId, List<String> removedDriverIds,
+                                            String passengerId, BiddingSessionDetailsResponse userDetails) {
+        try {
+            // 1. Trip Finder Event (optional - for tracking purposes)
+            DriversRemovedEvent tripFinderEvent = DriversRemovedEvent.builder()
+                    .sessionId(sessionId)
+                    .removedDriverIds(removedDriverIds)
+                    .message("Drivers removed from session (matched elsewhere)")
+                    .build();
+            tripFinderEventPublisher.publishDriversRemoved(tripFinderEvent);
+
+            // 2. User WebSocket Event - notify passenger in affected session
+            SessionNotificationEvent userEvent = SessionNotificationEvent.builder()
+                    .sessionId(sessionId)
+                    .recipient(passengerId)
+                    .eventType("DRIVERS_REMOVED")
+                    .payload(userDetails)
+                    .build();
+            webSocketEventPublisher.publishSessionNotification(userEvent);
+
+            log.debug("Successfully published drivers removed events for session: {} (removed {} drivers)",
+                    sessionId, removedDriverIds.size());
+
+        } catch (Exception e) {
+            log.warn("Failed to publish drivers removed events for session: {}", sessionId, e);
+        }
+    }
 }

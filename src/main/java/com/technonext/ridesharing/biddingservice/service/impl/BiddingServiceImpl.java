@@ -2,6 +2,7 @@ package com.technonext.ridesharing.biddingservice.service.impl;
 
 import com.technonext.ridesharing.biddingservice.constant.status_dictionary.BiddingStatusDictionary;
 import com.technonext.ridesharing.biddingservice.exception.BiddingException;
+import com.technonext.ridesharing.biddingservice.model.dto.internal.AffectedSessionDto;
 import com.technonext.ridesharing.biddingservice.model.dto.request.BidActionRequest;
 import com.technonext.ridesharing.biddingservice.model.dto.response.ActiveBidsResponse;
 import com.technonext.ridesharing.biddingservice.model.dto.response.BidResponse;
@@ -21,6 +22,8 @@ import com.technonext.ridesharing.biddingservice.model.mapper.BidMapper;
 import com.technonext.ridesharing.biddingservice.model.mapper.BiddingSessionMapper;
 import com.technonext.ridesharing.biddingservice.service.util.DateTimeService;
 import com.technonext.ridesharing.biddingservice.service.validation.ValidationService;
+import lombok.AllArgsConstructor;
+import lombok.Data;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.stereotype.Service;
@@ -61,6 +64,10 @@ public class BiddingServiceImpl implements BiddingService {
                 bidId, participantId, request.getAction());
 
         BidOffer bidOffer = findBidById(bidId);
+
+        // Validate bid is active
+        validationService.validateBidIsActive(bidOffer);
+
         ParticipantRole participantRole = validationService.validateParticipantAuthorization(
                 bidOffer, participantId, "act on"
         );
@@ -154,12 +161,18 @@ public class BiddingServiceImpl implements BiddingService {
     }
 
     private boolean checkAndCompleteSession(BidOffer bidOffer) throws BiddingException {
-        if (bidOffer.getUserStatus() == BidStatus.ACCEPT) {
+        if (bidOffer.getUserStatus() == BidStatus.ACCEPT &&
+                bidOffer.getDriverStatus() == BidStatus.ACCEPT) {
+
             BiddingSession session = biddingSessionService.findSessionById(
                     bidOffer.getBiddingSession().getSessionId()
             );
 
             validationService.validateSessionIsActive(session, "complete");
+
+            // Mark bid as completed
+            bidOffer.setLifecycleStatus("COMPLETED");
+            bidOfferRepository.save(bidOffer);
 
             biddingSessionMapper.updateSessionForCompletion(
                     session, bidOffer, DateTimeService.getCurrentDateTime()
@@ -168,6 +181,23 @@ public class BiddingServiceImpl implements BiddingService {
 
             log.info("Session {} completed with driver {} at fare {}",
                     session.getSessionId(), session.getSelectedDriverId(), session.getFinalAgreedFare());
+
+            // Invalidate driver's bids in other sessions and notify
+            List<AffectedSessionDto> affectedSessions = invalidateDriverBidsInOtherSessions(
+                    bidOffer.getDriverId(),
+                    session.getSessionId()
+            );
+
+            // Notify affected sessions about driver removal
+            affectedSessions.forEach(affected -> {
+                biddingEventService.publishDriversRemovedEvents(
+                        affected.getSessionId(),
+                        List.of(bidOffer.getDriverId()),
+                        affected.getPassengerId(),
+                        affected.getUserDetails()
+                );
+            });
+
             return true;
         }
         return false;
@@ -177,6 +207,45 @@ public class BiddingServiceImpl implements BiddingService {
         return session.isAutoAcceptEnabled() &&
                 Objects.nonNull(driverAmount) &&
                 driverAmount.compareTo(session.getAutoAcceptPrice()) <= 0;
+    }
+
+    private List<AffectedSessionDto> invalidateDriverBidsInOtherSessions(String driverId, String excludeSessionId) {
+        log.info("Invalidating bids for driver: {} in sessions other than: {}", driverId, excludeSessionId);
+
+        // Find all active bids for this driver in other sessions
+        List<BidOffer> bidsToInvalidate = bidOfferRepository
+                .findByDriverIdAndBiddingSession_SessionIdNotAndLifecycleStatus(
+                        driverId, excludeSessionId, "ACTIVE");
+
+        if (bidsToInvalidate.isEmpty()) {
+            log.info("No other active bids found for driver: {}", driverId);
+            return Collections.emptyList();
+        }
+
+        // Mark all bids as invalidated
+        bidsToInvalidate.forEach(bid -> bid.setLifecycleStatus("INVALIDATED"));
+        bidOfferRepository.saveAll(bidsToInvalidate);
+
+        log.info("Invalidated {} bids for driver: {}", bidsToInvalidate.size(), driverId);
+
+        // Collect affected session information for notifications
+        return bidsToInvalidate.stream()
+                .map(bid -> bid.getBiddingSession().getSessionId())
+                .distinct()
+                .map(sessionId -> {
+                    try {
+                        BiddingSession session = biddingSessionService.findSessionById(sessionId);
+                        String passengerId = session.getPassengerId();
+                        BiddingSessionDetailsResponse userDetails = biddingSessionService
+                                .getBiddingSessionDetails(sessionId, passengerId);
+                        return new AffectedSessionDto(sessionId, passengerId, userDetails);
+                    } catch (BiddingException e) {
+                        log.error("Failed to get session details for: {}", sessionId, e);
+                        return null;
+                    }
+                })
+                .filter(Objects::nonNull)
+                .toList();
     }
 
     // ========================= EVENT PUBLISHING METHODS =========================

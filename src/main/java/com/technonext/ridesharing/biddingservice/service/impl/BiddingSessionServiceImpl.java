@@ -27,6 +27,7 @@ import java.time.LocalDateTime;
 import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -89,8 +90,20 @@ public class BiddingSessionServiceImpl implements BiddingSessionService {
         validationService.validatePassengerAccess(session, participantId);
 
         List<BiddingSessionDetailsResponse.BidDetails> allBids = getAllBidsForSession(sessionId);
+
+        // Extract driver IDs from active bids
+        List<String> activeDriverIds = allBids.stream()
+                .map(BiddingSessionDetailsResponse.BidDetails::getToParticipantId)
+                .distinct()
+                .toList();
+
+        // Filter drivers to only those with active bids
+        List<SessionParticipant> activeDrivers = session.getTripDetails().getDriverDetailsList().stream()
+                .filter(driver -> activeDriverIds.contains(driver.getParticipantId()))
+                .toList();
+
         List<BiddingSessionDetailsResponse.Driver> driverDetails = biddingSessionMapper
-                .mapToDriverDtoList(session.getTripDetails().getDriverDetailsList());
+                .mapToDriverDtoList(activeDrivers);
 
         return biddingSessionMapper.mapToBiddingSessionDetailsResponse(session, allBids, driverDetails);
     }
@@ -214,7 +227,9 @@ public class BiddingSessionServiceImpl implements BiddingSessionService {
 
 
     private List<BiddingSessionDetailsResponse.BidDetails> getAllBidsForSession(String sessionId) {
-        List<BidOffer> allBids = bidOfferRepository.findByBiddingSession_SessionId(sessionId);
+        // Fetch only bids that are NOT invalidated
+        List<BidOffer> allBids = bidOfferRepository
+                .findByBiddingSession_SessionIdAndLifecycleStatusNot(sessionId, "INVALIDATED");
 
         return allBids.stream()
                 .map(bid -> {
@@ -222,7 +237,7 @@ public class BiddingSessionServiceImpl implements BiddingSessionService {
                     return biddingSessionMapper.mapToBidDetailsDto(bid, fromParticipantName);
                 })
                 .sorted(Comparator.comparing(BiddingSessionDetailsResponse.BidDetails::getCreatedAt))
-                .toList();
+                .collect(Collectors.toList());
     }
 
     private String getParticipantName(String sessionId, String participantId) {

@@ -43,6 +43,10 @@ public class BidOffer extends AuditableEntity {
     @Column(nullable = false)
     private BidStatus driverStatus;   // Driver's view of bid
 
+    @Column(nullable = false)
+    @Builder.Default
+    private String lifecycleStatus = "ACTIVE";  // System-level status
+
     @Column
     private Double distanceToPickUp;
 
