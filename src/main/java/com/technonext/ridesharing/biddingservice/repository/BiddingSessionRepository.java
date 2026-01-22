@@ -12,11 +12,16 @@ import java.util.List;
 @Repository
 public interface BiddingSessionRepository extends JpaRepository<BiddingSession, String> {
 
-    @Query("SELECT bs FROM BiddingSession bs JOIN bs.tripDetails.driverDetailsList drivers " +
-            "WHERE drivers.participantId = :driverId AND drivers.role = 'DRIVER' " +
+    @Query("SELECT DISTINCT bs FROM BiddingSession bs " +
+            "JOIN bs.tripDetails.driverDetailsList drivers " +
+            "LEFT JOIN bs.bids b ON b.driverId = :driverId " +
+            "WHERE drivers.participantId = :driverId " +
+            "AND drivers.role = 'DRIVER' " +
             "AND (bs.status = 'ACTIVE' OR bs.status = 'COMPLETED') " +
-            "AND :currentTime <  bs.sessionTimeoutAt")
-    List<BiddingSession> findActiveSessionsByDriverId(@Param("driverId") String driverId, LocalDateTime currentTime);
+            "AND :currentTime < bs.sessionTimeoutAt " +
+            "AND (b.lifecycleStatus = 'ACTIVE' OR b.lifecycleStatus IS NULL) " +
+            "AND (b.driverTimeoutAt IS NULL OR b.driverTimeoutAt > :currentTime)")
+    List<BiddingSession> findActiveSessionsByDriverId(@Param("driverId") String driverId, @Param("currentTime") LocalDateTime currentTime);
 
     @Query("SELECT COUNT(bs) FROM BiddingSession bs " +
             "WHERE bs.passengerId = :passengerId " +

@@ -7,6 +7,7 @@ import com.technonext.ridesharing.biddingservice.model.dto.request.BiddingSessio
 import com.technonext.ridesharing.biddingservice.model.dto.response.BidResponse;
 import com.technonext.ridesharing.biddingservice.model.dto.response.ActiveBidsResponse;
 import com.technonext.ridesharing.biddingservice.repository.BidOfferRepository;
+import com.technonext.ridesharing.biddingservice.service.util.DateTimeService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -15,6 +16,7 @@ import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -26,10 +28,16 @@ public class BidMapper {
     private final BidOfferRepository bidOfferRepository;
 
     public List<BidOffer> buildInitialBidOffers(BiddingSession session, BiddingSessionRequest request, String passengerId) {
+        // Get participant timeout from config - both parties get same timeout initially
+        Integer participantTimeoutSeconds = session.getTripDetails().getBiddingConfig().getParticipantTimeoutSeconds();
+        LocalDateTime bidTimeout = participantTimeoutSeconds != null
+                ? DateTimeService.getCurrentDateTime().plusSeconds(participantTimeoutSeconds)
+                : null;
+
         return request.getDrivers().stream()
                 .map(driver -> BidOffer.builder()
                         .bidId(UUID.randomUUID().toString())
-                        .biddingSession(session)  // ✅ set the entity, not the ID
+                        .biddingSession(session)
                         .userId(passengerId)
                         .driverId(driver.getParticipantId())
                         .amount(session.getInitialFare())
@@ -39,6 +47,8 @@ public class BidMapper {
                         .timeToPickUp(driver.getDriverTimeToPickUp())
                         .pickUpToDropOffDistance(driver.getPickUpToDropOffDistance())
                         .pickUpToDropOffTime(driver.getPickUpToDropOffTime())
+                        .driverTimeoutAt(bidTimeout)  // Both parties can respond
+                        .userTimeoutAt(bidTimeout)    // Both parties can respond
                         .build())
                 .collect(Collectors.toList());
     }
@@ -75,14 +85,27 @@ public class BidMapper {
 
     public ActiveBidsResponse.ActiveSession buildActiveSessionForDriver(BiddingSession session, String driverId) {
         // Find current bid for this driver
-        ActiveBidsResponse.CurrentBid currentBid = bidOfferRepository.findByBiddingSession_SessionIdAndDriverId(session.getSessionId(), driverId)
+        Optional<BidOffer> bidOfferOpt = bidOfferRepository
+                .findActiveDriverBid(
+                        session.getSessionId(),
+                        driverId,
+                        DateTimeService.getCurrentDateTime()
+                );
+
+        ActiveBidsResponse.CurrentBid currentBid = bidOfferOpt
                 .map(this::buildCurrentBid)
+                .orElse(null);
+
+        // For drivers, sessionTimeoutAt represents when they must respond to this bid
+        Instant driverBidTimeout = bidOfferOpt
+                .map(BidOffer::getDriverTimeoutAt)
+                .map(this::convertToInstant)
                 .orElse(null);
 
         return ActiveBidsResponse.ActiveSession.builder()
                 .sessionId(session.getSessionId())
                 .tripId(session.getTripDetails().getTripId())
-                .sessionTimeoutAt(convertToInstant(session.getSessionTimeoutAt()))
+                .sessionTimeoutAt(driverBidTimeout)
                 .initialFare(session.getInitialFare())
                 .maxFare(BigDecimal.valueOf(session.getTripDetails().getFare().getMaxFare()))
                 .minFare(BigDecimal.valueOf(session.getTripDetails().getFare().getMinFare()))

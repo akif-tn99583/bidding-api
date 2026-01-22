@@ -1,6 +1,9 @@
 package com.technonext.ridesharing.biddingservice.service.impl;
 
 import com.technonext.ridesharing.biddingservice.constant.status_dictionary.BiddingStatusDictionary;
+import com.technonext.ridesharing.biddingservice.enums.BidAction;
+import com.technonext.ridesharing.biddingservice.enums.BidStatus;
+import com.technonext.ridesharing.biddingservice.enums.ParticipantRole;
 import com.technonext.ridesharing.biddingservice.exception.BiddingException;
 import com.technonext.ridesharing.biddingservice.model.dto.internal.AffectedSessionDto;
 import com.technonext.ridesharing.biddingservice.model.dto.request.BidActionRequest;
@@ -10,26 +13,22 @@ import com.technonext.ridesharing.biddingservice.model.dto.response.BiddingSessi
 import com.technonext.ridesharing.biddingservice.model.entity.BidOffer;
 import com.technonext.ridesharing.biddingservice.model.entity.BiddingSession;
 import com.technonext.ridesharing.biddingservice.model.entity.SessionParticipant;
-import com.technonext.ridesharing.biddingservice.enums.BidAction;
-import com.technonext.ridesharing.biddingservice.enums.BidStatus;
-import com.technonext.ridesharing.biddingservice.enums.ParticipantRole;
+import com.technonext.ridesharing.biddingservice.model.mapper.BidMapper;
+import com.technonext.ridesharing.biddingservice.model.mapper.BiddingSessionMapper;
 import com.technonext.ridesharing.biddingservice.repository.BidOfferRepository;
 import com.technonext.ridesharing.biddingservice.repository.BiddingSessionRepository;
 import com.technonext.ridesharing.biddingservice.service.BiddingEventService;
 import com.technonext.ridesharing.biddingservice.service.BiddingService;
 import com.technonext.ridesharing.biddingservice.service.BiddingSessionService;
-import com.technonext.ridesharing.biddingservice.model.mapper.BidMapper;
-import com.technonext.ridesharing.biddingservice.model.mapper.BiddingSessionMapper;
 import com.technonext.ridesharing.biddingservice.service.util.DateTimeService;
 import com.technonext.ridesharing.biddingservice.service.validation.ValidationService;
-import lombok.AllArgsConstructor;
-import lombok.Data;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
@@ -72,6 +71,9 @@ public class BiddingServiceImpl implements BiddingService {
                 bidOffer, participantId, "act on"
         );
 
+        // Validate bid hasn't timed out for this participant
+        validationService.validateBidTimeout(bidOffer, participantRole);
+
         BiddingSession session = biddingSessionService.findSessionById(
                 bidOffer.getBiddingSession().getSessionId()
         );
@@ -113,9 +115,16 @@ public class BiddingServiceImpl implements BiddingService {
         boolean isUser = bidOffer.getUserId().equals(participantId);
 
         switch (action) {
-            case ACCEPT -> setBidStatus(bidOffer, isUser, BidStatus.ACCEPT);
-            case REJECT -> setBidStatus(bidOffer, isUser, BidStatus.REJECT);
-            case COUNTER -> handleCounterBid(bidOffer, isUser, request);
+            case ACCEPT -> {
+                setBidStatus(bidOffer, isUser, BidStatus.ACCEPT);
+                refreshBidTimeouts(bidOffer);  // Refresh timeout on accept
+            }
+            case REJECT -> // Don't refresh - let existing timeout expire naturally
+                    setBidStatus(bidOffer, isUser, BidStatus.REJECT);
+            case COUNTER -> {
+                handleCounterBid(bidOffer, isUser, request);
+                refreshBidTimeouts(bidOffer);  // Refresh timeout on counter
+            }
         }
     }
 
@@ -124,6 +133,20 @@ public class BiddingServiceImpl implements BiddingService {
             bidOffer.setUserStatus(status);
         } else {
             bidOffer.setDriverStatus(status);
+        }
+    }
+
+    private void refreshBidTimeouts(BidOffer bidOffer) {
+        Integer timeoutSeconds = bidOffer.getBiddingSession()
+                .getTripDetails()
+                .getBiddingConfig()
+                .getParticipantTimeoutSeconds();
+
+        if (timeoutSeconds != null) {
+            LocalDateTime newTimeout = DateTimeService.getCurrentDateTime()
+                    .plusSeconds(timeoutSeconds);
+            bidOffer.setDriverTimeoutAt(newTimeout);
+            bidOffer.setUserTimeoutAt(newTimeout);
         }
     }
 
@@ -189,14 +212,12 @@ public class BiddingServiceImpl implements BiddingService {
             );
 
             // Notify affected sessions about driver removal
-            affectedSessions.forEach(affected -> {
-                biddingEventService.publishDriversRemovedEvents(
-                        affected.getSessionId(),
-                        List.of(bidOffer.getDriverId()),
-                        affected.getPassengerId(),
-                        affected.getUserDetails()
-                );
-            });
+            affectedSessions.forEach(affected -> biddingEventService.publishDriversRemovedEvents(
+                    affected.getSessionId(),
+                    List.of(bidOffer.getDriverId()),
+                    affected.getPassengerId(),
+                    affected.getUserDetails()
+            ));
 
             return true;
         }
@@ -212,10 +233,14 @@ public class BiddingServiceImpl implements BiddingService {
     private List<AffectedSessionDto> invalidateDriverBidsInOtherSessions(String driverId, String excludeSessionId) {
         log.info("Invalidating bids for driver: {} in sessions other than: {}", driverId, excludeSessionId);
 
-        // Find all active bids for this driver in other sessions
+        // Find all active bids for this driver in other sessions (exclude expired)
         List<BidOffer> bidsToInvalidate = bidOfferRepository
-                .findByDriverIdAndBiddingSession_SessionIdNotAndLifecycleStatus(
-                        driverId, excludeSessionId, "ACTIVE");
+                .findDriverActiveBidsInOtherSessions(
+                        driverId,
+                        excludeSessionId,
+                        "ACTIVE",
+                        DateTimeService.getCurrentDateTime()
+                );
 
         if (bidsToInvalidate.isEmpty()) {
             log.info("No other active bids found for driver: {}", driverId);

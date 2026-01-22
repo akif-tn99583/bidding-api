@@ -286,6 +286,7 @@ public class BiddingSessionMapper {
                 .message(bid.getMessage())
                 .status(bid.getDriverStatus().name())
                 .fromParticipantName(fromParticipantName)
+                .bidTimeoutAt(convertToInstant(bid.getUserTimeoutAt()))
                 .createdAt(bid.getCreatedAt())
                 .distanceToPickUp(bid.getPickUpToDropOffDistance())
                 .timeToPickUp(bid.getTimeToPickUp())

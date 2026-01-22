@@ -227,9 +227,14 @@ public class BiddingSessionServiceImpl implements BiddingSessionService {
 
 
     private List<BiddingSessionDetailsResponse.BidDetails> getAllBidsForSession(String sessionId) {
-        // Fetch only bids that are NOT invalidated
+
+        // Fetch only bids that are NOT invalidated and NOT expired
         List<BidOffer> allBids = bidOfferRepository
-                .findByBiddingSession_SessionIdAndLifecycleStatusNot(sessionId, "INVALIDATED");
+                .findActiveSessionBids(
+                        sessionId,
+                        "INVALIDATED",
+                        DateTimeService.getCurrentDateTime()
+                );
 
         return allBids.stream()
                 .map(bid -> {

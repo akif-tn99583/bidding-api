@@ -14,6 +14,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -67,6 +68,23 @@ public class ValidationService {
                     bidOffer.getBidId(), bidOffer.getLifecycleStatus());
             throw new BiddingException(
                     "This bid is no longer available. The driver may have been matched with another passenger.",
+                    BiddingStatusDictionary.BID_NOT_AVAILABLE.getStatusCode()
+            );
+        }
+    }
+
+    public void validateBidTimeout(BidOffer bidOffer, ParticipantRole participantRole) throws BiddingException {
+        LocalDateTime currentTime = DateTimeService.getCurrentDateTime();
+        LocalDateTime relevantTimeout = participantRole == ParticipantRole.DRIVER
+                ? bidOffer.getDriverTimeoutAt()
+                : bidOffer.getUserTimeoutAt();
+
+        if (relevantTimeout != null && currentTime.isAfter(relevantTimeout)) {
+            String participantType = participantRole == ParticipantRole.DRIVER ? "driver" : "user";
+            log.warn("Attempted to act on expired bid: {} by {} (timeout: {})",
+                    bidOffer.getBidId(), participantType, relevantTimeout);
+            throw new BiddingException(
+                    "This bid has expired. The time to respond has passed.",
                     BiddingStatusDictionary.BID_NOT_AVAILABLE.getStatusCode()
             );
         }

@@ -6,6 +6,7 @@ import jakarta.persistence.*;
 import lombok.*;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "bid_offers")
@@ -58,4 +59,11 @@ public class BidOffer extends AuditableEntity {
 
     @Column
     private Integer pickUpToDropOffTime;
+
+    // ⭐ NEW FIELDS
+    @Column
+    private LocalDateTime userTimeoutAt;    // When user must respond by
+
+    @Column
+    private LocalDateTime driverTimeoutAt;  // When driver must respond by
 }

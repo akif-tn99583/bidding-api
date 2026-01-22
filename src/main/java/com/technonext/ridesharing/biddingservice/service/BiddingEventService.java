@@ -223,7 +223,7 @@ public class BiddingEventService {
 
             for (int i = 0; i < allDriverIds.size() && i < allDriversActiveBids.size(); i++) {
                 String driverId = allDriverIds.get(i);
-                if(!driverId.equals(selectedDriverId)){
+                if (!driverId.equals(selectedDriverId)) {
                     BidNotificationEvent otherDriverEvent = BidNotificationEvent.builder()
                             .sessionId(sessionId)
                             .recipient(allDriverIds.get(i))
@@ -285,7 +285,7 @@ public class BiddingEventService {
                     .acceptedDriverId(bidResponse.getToParticipantId())
                     .tripRequestId(tripRequestId)
                     .status(bidResponse.getStatus().toLowerCase())
-                    .finalAgreedFare(finalAgreedFare.doubleValue())
+                    .finalAgreedFare(finalAgreedFare != null ? finalAgreedFare.doubleValue() : null)
                     .build();
             tripFinderEventPublisher.publishBidActivity(tripFinderNotifyEvent);
 
