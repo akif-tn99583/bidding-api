@@ -18,6 +18,7 @@ public class BiddingSessionDetailsResponse {
     private String sessionId;
     private String status;
     private Instant sessionTimeoutAt;
+    private Integer duration;
     private Boolean autoAcceptEnabled;
     private BigDecimal autoAcceptPrice;
 

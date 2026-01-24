@@ -177,6 +177,8 @@ public class BiddingSessionMapper {
                 .sessionId(session.getSessionId())
                 .status(session.getStatus().name())
                 .sessionTimeoutAt(convertToInstant(session.getSessionTimeoutAt()))
+                .duration(session.getTripDetails().getBiddingConfig() != null
+                        ? session.getTripDetails().getBiddingConfig().getParticipantTimeoutSeconds() : null)
                 .message("Bidding session created successfully")
                 .build();
     }
@@ -190,6 +192,8 @@ public class BiddingSessionMapper {
                 .sessionId(session.getSessionId())
                 .status(session.getStatus().name())
                 .sessionTimeoutAt(convertToInstant(session.getSessionTimeoutAt()))
+                .duration(session.getTripDetails().getBiddingConfig() != null
+                        ? session.getTripDetails().getBiddingConfig().getParticipantTimeoutSeconds() : null)
                 .autoAcceptEnabled(session.isAutoAcceptEnabled())
                 .autoAcceptPrice(session.getAutoAcceptPrice())
                 .initialFare(session.getInitialFare())

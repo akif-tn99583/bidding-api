@@ -106,6 +106,8 @@ public class BidMapper {
                 .sessionId(session.getSessionId())
                 .tripId(session.getTripDetails().getTripId())
                 .sessionTimeoutAt(driverBidTimeout)
+                .duration(session.getTripDetails().getBiddingConfig() != null
+                        ? session.getTripDetails().getBiddingConfig().getParticipantTimeoutSeconds() : null)
                 .initialFare(session.getInitialFare())
                 .maxFare(BigDecimal.valueOf(session.getTripDetails().getFare().getMaxFare()))
                 .minFare(BigDecimal.valueOf(session.getTripDetails().getFare().getMinFare()))
