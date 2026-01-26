@@ -176,6 +176,7 @@ public class BiddingSessionMapper {
         return BiddingSessionResponse.builder()
                 .sessionId(session.getSessionId())
                 .status(session.getStatus().name())
+                .createdAt(session.getCreatedAt())
                 .sessionTimeoutAt(convertToInstant(session.getSessionTimeoutAt()))
                 .duration(session.getTripDetails().getBiddingConfig() != null
                         ? session.getTripDetails().getBiddingConfig().getParticipantTimeoutSeconds() : null)
