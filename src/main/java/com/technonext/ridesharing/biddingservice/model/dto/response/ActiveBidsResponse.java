@@ -25,6 +25,7 @@ public class ActiveBidsResponse {
         private String sessionId;
         private String tripId;
         private Instant sessionTimeoutAt;
+        private Instant createdAt;
         private Integer duration;
 
         //Todo: Make a separate object

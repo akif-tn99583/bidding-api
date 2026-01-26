@@ -106,6 +106,7 @@ public class BidMapper {
                 .sessionId(session.getSessionId())
                 .tripId(session.getTripDetails().getTripId())
                 .sessionTimeoutAt(driverBidTimeout)
+                .createdAt(session.getCreatedAt())
                 .duration(session.getTripDetails().getBiddingConfig() != null
                         ? session.getTripDetails().getBiddingConfig().getParticipantTimeoutSeconds() : null)
                 .initialFare(session.getInitialFare())
