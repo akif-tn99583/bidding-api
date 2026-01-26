@@ -193,6 +193,7 @@ public class BiddingSessionMapper {
                 .sessionId(session.getSessionId())
                 .status(session.getStatus().name())
                 .sessionTimeoutAt(convertToInstant(session.getSessionTimeoutAt()))
+                .createdAt(session.getCreatedAt())
                 .duration(session.getTripDetails().getBiddingConfig() != null
                         ? session.getTripDetails().getBiddingConfig().getParticipantTimeoutSeconds() : null)
                 .autoAcceptEnabled(session.isAutoAcceptEnabled())
