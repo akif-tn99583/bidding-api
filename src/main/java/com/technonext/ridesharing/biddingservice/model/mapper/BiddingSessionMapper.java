@@ -176,7 +176,10 @@ public class BiddingSessionMapper {
         return BiddingSessionResponse.builder()
                 .sessionId(session.getSessionId())
                 .status(session.getStatus().name())
+                .createdAt(session.getCreatedAt())
                 .sessionTimeoutAt(convertToInstant(session.getSessionTimeoutAt()))
+                .duration(session.getTripDetails().getBiddingConfig() != null
+                        ? session.getTripDetails().getBiddingConfig().getParticipantTimeoutSeconds() : null)
                 .message("Bidding session created successfully")
                 .build();
     }
@@ -190,6 +193,8 @@ public class BiddingSessionMapper {
                 .sessionId(session.getSessionId())
                 .status(session.getStatus().name())
                 .sessionTimeoutAt(convertToInstant(session.getSessionTimeoutAt()))
+                .duration(session.getTripDetails().getBiddingConfig() != null
+                        ? session.getTripDetails().getBiddingConfig().getParticipantTimeoutSeconds() : null)
                 .autoAcceptEnabled(session.isAutoAcceptEnabled())
                 .autoAcceptPrice(session.getAutoAcceptPrice())
                 .initialFare(session.getInitialFare())
@@ -286,6 +291,7 @@ public class BiddingSessionMapper {
                 .message(bid.getMessage())
                 .status(bid.getDriverStatus().name())
                 .fromParticipantName(fromParticipantName)
+                .bidTimeoutAt(convertToInstant(bid.getUserTimeoutAt()))
                 .createdAt(bid.getCreatedAt())
                 .distanceToPickUp(bid.getPickUpToDropOffDistance())
                 .timeToPickUp(bid.getTimeToPickUp())

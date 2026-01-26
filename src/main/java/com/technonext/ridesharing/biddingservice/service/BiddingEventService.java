@@ -1,13 +1,11 @@
 package com.technonext.ridesharing.biddingservice.service;
 
+import com.technonext.ridesharing.biddingservice.enums.ParticipantRole;
 import com.technonext.ridesharing.biddingservice.kafka.producer.TripFinderEventPublisher;
 import com.technonext.ridesharing.biddingservice.kafka.producer.WebSocketEventPublisher;
 import com.technonext.ridesharing.biddingservice.model.dto.response.*;
-import com.technonext.ridesharing.biddingservice.enums.BidStatus;
-import com.technonext.ridesharing.biddingservice.enums.ParticipantRole;
 import com.technonext.ridesharing.biddingservice.model.kafka.event.*;
 import lombok.RequiredArgsConstructor;
-
 import lombok.extern.log4j.Log4j2;
 import org.springframework.stereotype.Service;
 
@@ -225,7 +223,7 @@ public class BiddingEventService {
 
             for (int i = 0; i < allDriverIds.size() && i < allDriversActiveBids.size(); i++) {
                 String driverId = allDriverIds.get(i);
-                if(!driverId.equals(selectedDriverId)){
+                if (!driverId.equals(selectedDriverId)) {
                     BidNotificationEvent otherDriverEvent = BidNotificationEvent.builder()
                             .sessionId(sessionId)
                             .recipient(allDriverIds.get(i))
@@ -254,7 +252,7 @@ public class BiddingEventService {
                     .participantType(ParticipantRole.DRIVER.name().toLowerCase())
                     .acceptedDriverId(null)
                     .tripRequestId(passengerDetails.getTripDetails().getClientTripRequestId())
-                    .status(BidStatus.ACCEPT.name().toLowerCase())
+                    .status(bidResponse.getStatus().toLowerCase())
                     .finalAgreedFare(null)
                     .build();
             tripFinderEventPublisher.publishBidActivity(tripFinderNotifyEvent);
@@ -287,7 +285,7 @@ public class BiddingEventService {
                     .acceptedDriverId(bidResponse.getToParticipantId())
                     .tripRequestId(tripRequestId)
                     .status(bidResponse.getStatus().toLowerCase())
-                    .finalAgreedFare(finalAgreedFare.doubleValue())
+                    .finalAgreedFare(finalAgreedFare != null ? finalAgreedFare.doubleValue() : null)
                     .build();
             tripFinderEventPublisher.publishBidActivity(tripFinderNotifyEvent);
 
@@ -304,6 +302,34 @@ public class BiddingEventService {
 
         } catch (Exception e) {
             log.warn("Failed to publish passenger-initiated bid action events for bid: {}", bidId, e);
+        }
+    }
+
+    public void publishDriversRemovedEvents(String sessionId, List<String> removedDriverIds,
+                                            String passengerId, BiddingSessionDetailsResponse userDetails) {
+        try {
+            // 1. Trip Finder Event (optional - for tracking purposes)
+            DriversRemovedEvent tripFinderEvent = DriversRemovedEvent.builder()
+                    .sessionId(sessionId)
+                    .removedDriverIds(removedDriverIds)
+                    .message("Drivers removed from session (matched elsewhere)")
+                    .build();
+            tripFinderEventPublisher.publishDriversRemoved(tripFinderEvent);
+
+            // 2. User WebSocket Event - notify passenger in affected session
+            SessionNotificationEvent userEvent = SessionNotificationEvent.builder()
+                    .sessionId(sessionId)
+                    .recipient(passengerId)
+                    .eventType("DRIVERS_REMOVED")
+                    .payload(userDetails)
+                    .build();
+            webSocketEventPublisher.publishSessionNotification(userEvent);
+
+            log.debug("Successfully published drivers removed events for session: {} (removed {} drivers)",
+                    sessionId, removedDriverIds.size());
+
+        } catch (Exception e) {
+            log.warn("Failed to publish drivers removed events for session: {}", sessionId, e);
         }
     }
 }

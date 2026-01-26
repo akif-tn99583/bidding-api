@@ -17,5 +17,6 @@ public class BiddingSessionResponse {
     private String status;
     private Instant createdAt;
     private Instant sessionTimeoutAt;
+    private Integer duration;
     private String message;
 }

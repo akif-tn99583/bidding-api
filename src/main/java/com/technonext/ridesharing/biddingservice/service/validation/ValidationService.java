@@ -21,7 +21,6 @@ import java.util.List;
 @Log4j2
 public class ValidationService {
 
-
     public void validateBiddingSessionRequest(BiddingSessionRequest request) throws BiddingException {
         validateTripDetails(request.getTripDetails());
         validateUserDetails(request.getUser());
@@ -31,7 +30,6 @@ public class ValidationService {
         validateLocations(request.getPickup(), request.getDestination());
     }
 
-    // In ValidationService
     public void validateUserHasNoActiveSessions(String passengerId, long activeSessionCount)
             throws BiddingException {
         if (activeSessionCount > 0) {
@@ -60,6 +58,34 @@ public class ValidationService {
             throw new BiddingException(
                     String.format("Cannot %s session that has timed out", operation),
                     BiddingSessionStatusDictionary.SESSION_EXPIRED.getStatusCode()
+            );
+        }
+    }
+
+    public void validateBidIsActive(BidOffer bidOffer) throws BiddingException {
+        if (!"ACTIVE".equals(bidOffer.getLifecycleStatus())) {
+            log.warn("Attempted to act on inactive bid: {} with lifecycle status: {}",
+                    bidOffer.getBidId(), bidOffer.getLifecycleStatus());
+            throw new BiddingException(
+                    "This bid is no longer available. The driver may have been matched with another passenger.",
+                    BiddingStatusDictionary.BID_NOT_AVAILABLE.getStatusCode()
+            );
+        }
+    }
+
+    public void validateBidTimeout(BidOffer bidOffer, ParticipantRole participantRole) throws BiddingException {
+        LocalDateTime currentTime = DateTimeService.getCurrentDateTime();
+        LocalDateTime relevantTimeout = participantRole == ParticipantRole.DRIVER
+                ? bidOffer.getDriverTimeoutAt()
+                : bidOffer.getUserTimeoutAt();
+
+        if (relevantTimeout != null && currentTime.isAfter(relevantTimeout)) {
+            String participantType = participantRole == ParticipantRole.DRIVER ? "driver" : "user";
+            log.warn("Attempted to act on expired bid: {} by {} (timeout: {})",
+                    bidOffer.getBidId(), participantType, relevantTimeout);
+            throw new BiddingException(
+                    "This bid has expired. The time to respond has passed.",
+                    BiddingStatusDictionary.BID_NOT_AVAILABLE.getStatusCode()
             );
         }
     }

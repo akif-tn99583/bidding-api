@@ -18,6 +18,7 @@ public class BiddingSessionDetailsResponse {
     private String sessionId;
     private String status;
     private Instant sessionTimeoutAt;
+    private Integer duration;
     private Boolean autoAcceptEnabled;
     private BigDecimal autoAcceptPrice;
 
@@ -108,6 +109,7 @@ public class BiddingSessionDetailsResponse {
         private Integer estimatedArrivalMinutes;
         private Instant createdAt;
         private String fromParticipantName;
+        private Instant bidTimeoutAt;  // ⭐ NEW: When this bid expires (user's turn to respond)
 
         private Double distanceToPickUp;
         private Integer timeToPickUp;

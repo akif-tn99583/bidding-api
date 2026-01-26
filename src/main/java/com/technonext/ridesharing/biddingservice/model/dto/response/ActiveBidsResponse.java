@@ -25,6 +25,7 @@ public class ActiveBidsResponse {
         private String sessionId;
         private String tripId;
         private Instant sessionTimeoutAt;
+        private Integer duration;
 
         //Todo: Make a separate object
         private BigDecimal initialFare;
